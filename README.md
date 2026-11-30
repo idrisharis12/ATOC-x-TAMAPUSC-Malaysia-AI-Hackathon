@@ -42,6 +42,7 @@ See [docs/IDEATION.md](docs/IDEATION.md) for the Hi3D track ideation matrix and 
 | `@idrisharis12` | Blakie (Idris Haris) | Project Lead · Architecture & AI/3D Integration | Active (`admin`) |
 | `@NurNabihahMirza` | Nur Nabihah Mirza | Collaborator | Active (`write`) |
 | `@Nexoxeus` | Nurul Haidah | Collaborator | Active (`write`) |
+| `@effahanifkrz` | Effa Hanif | Collaborator | Invited (`write` — pending acceptance) |
 
 ## Core Hackathon Deliverables
 

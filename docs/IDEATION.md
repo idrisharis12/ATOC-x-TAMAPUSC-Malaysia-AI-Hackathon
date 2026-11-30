@@ -3,11 +3,11 @@
 > **LOCKED TEAM TRACK:** **Hi3D Special Track | Imagine Beyond 3D (Special Award Available)**
 > *AI 3D creation for interactive entertainment, digital art, product design, and creative storytelling.*
 >
-> **Master Convergence Thread:** [Issue #1 — Lock Final MVP Concept](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) (assigned to `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`)
+> **Master Convergence Thread:** [Issue #1 — Lock Final MVP Concept](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) (all 4 teammates: `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz`)
 
 ## 0. Hi3D Four-Pillar Starter Matrix (Brainstorming Fuel)
 
-Use these 4 starter concepts across Hi3D's official pillars as launchpads (or pitch fresh ideas in your assigned Phase 0 issues `#2`, `#3`, `#4`):
+Use these 4 starter concepts across Hi3D's official pillars as launchpads (or pitch fresh ideas in your assigned Phase 0 issues `#2`, `#3`, `#4`, `#5`):
 
 | Hi3D Pillar | Starter Concept | Core Hi3D Workflow | 30-Second APU Stage Hook |
 | :--- | :--- | :--- | :--- |
@@ -29,7 +29,7 @@ Use these 4 starter concepts across Hi3D's official pillars as launchpads (or pi
 - **Unfair Team Advantage (Double-Dip Strategy):** Most student hackathon teams build 2D LLM chat wrappers. Combining a **Main Track Malaysian painkiller** with a **Hi3D `.glb` interactive 3D pipeline** qualifies for **both the RM5,000+ main prize pool and the Hi3D Special Award** simultaneously.
 
 ### Immediate Pre-Friday Action Item (Before 4 Dec, 13:00 MYT)
-- **Stack 3x Hi3D Pro Credits:** Every member (`@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`) should create a Hi3D account and submit that exact email on the hackathon membership registration sheet to receive **1 free month of Hi3D membership + bonus credits** each.
+- **Stack 4x Hi3D Pro Credits:** Every member (`@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz`) should create a Hi3D account and submit that exact email on the hackathon membership registration sheet to receive **1 free month of Hi3D membership + bonus credits** each.
 
 ---
 

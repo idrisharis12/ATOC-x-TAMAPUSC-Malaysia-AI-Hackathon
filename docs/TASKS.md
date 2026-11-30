@@ -15,16 +15,18 @@ Central task matrix for **ATOX x TAMAPUSC Malaysia AI Hackathon 2026**, synced w
 - `@idrisharis12` — Admin / Lead (Active)
 - `@NurNabihahMirza` — Collaborator (Active)
 - `@Nexoxeus` — Collaborator (Active)
+- `@effahanifkrz` — Collaborator (Invited — pending acceptance)
 
 ---
 
 ## Phase 0: Onboarding & Problem Alignment
 | Issue | Task | Workstream | Priority | Owner(s) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [#1](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) | Lock Final MVP Concept — Hi3D Special Track: Imagine Beyond 3D | `pitch-docs` · `track: hi3d` | `P0: critical` | `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus` | `TODO` |
-| [#2](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/2) | Hi3D Technical Pipeline, Interactive Entertainment & Real-Time 3D Concepts | `ai-ml` · `track: hi3d` | `P1: high` | `@idrisharis12` | `TODO` |
-| [#3](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/3) | Hi3D Product Design, Consumer/SME 3D UX & Interactive Demo Flow | `frontend` · `track: hi3d` | `P1: high` | `@NurNabihahMirza` | `TODO` |
-| [#4](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/4) | Hi3D Creative Storytelling, Digital Art & Malaysian Commercial Narrative | `pitch-docs` · `track: hi3d` | `P1: high` | `@Nexoxeus` | `TODO` |
+| [#1](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) | Lock Final MVP Concept — Hi3D Special Track: Imagine Beyond 3D | `pitch-docs` · `track: hi3d` | `P0: critical` | `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz` *(pending invite)* | `TODO` |
+| [#2](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/2) | Hi3D Special Track \| Imagine Beyond 3D — Idea Pitch | `track: hi3d` | `P1: high` | `@idrisharis12` | `TODO` |
+| [#3](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/3) | Hi3D Special Track \| Imagine Beyond 3D — Idea Pitch | `track: hi3d` | `P1: high` | `@NurNabihahMirza` | `TODO` |
+| [#4](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/4) | Hi3D Special Track \| Imagine Beyond 3D — Idea Pitch | `track: hi3d` | `P1: high` | `@Nexoxeus` | `TODO` |
+| [#5](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/5) | Hi3D Special Track \| Imagine Beyond 3D — Idea Pitch | `track: hi3d` | `P1: high` | `@effahanifkrz` *(pending invite)* | `TODO` |
 
 ## Phase 1: Core AI & MVP Build
 | Issue | Task | Workstream | Priority | Owner(s) | Status |
