@@ -8,6 +8,7 @@
 ---
 
 ## 0. Hi3D Four-Pillar Starter Matrix (Brainstorming Fuel)
+Use these 4 starter concepts across Hi3D's official pillars as launchpads—or browse all **20 structured ideas (5 per pillar)** in [docs/HI3D_20_IDEAS_CATALOG.md](HI3D_20_IDEAS_CATALOG.md)—when completing Phase 0 issues `#2`, `#3`, `#4`, `#5`:
 
 | Hi3D Pillar | Starter Concept | Core Hi3D Workflow | 30-Second APU Stage Hook |
 | :--- | :--- | :--- | :--- |
