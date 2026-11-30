@@ -33,7 +33,7 @@ Team workspace, AI MVP codebase, ideation docs, and collaborator task tracker fo
 
 </details>
 
-See [docs/IDEATION.md](docs/IDEATION.md) for the Hi3D track ideation matrix and starter concepts.
+See [docs/HI3D_TRACK_GUIDE.md](docs/HI3D_TRACK_GUIDE.md) for the complete Hi3D platform, Open API, credit math, and 4-pillar reference, and [docs/IDEATION.md](docs/IDEATION.md) for the starter concept matrix.
 
 ## Team & Collaborators
 
