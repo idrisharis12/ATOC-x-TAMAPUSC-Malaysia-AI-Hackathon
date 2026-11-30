@@ -6,12 +6,14 @@ Reference handbook for all 4 collaborators (`@idrisharis12`, `@NurNabihahMirza`,
 
 ## 1. Official Track Brief, Prize Mechanics & Credit Pool
 
-- **Official Scope:** **Hi3D Special Track | Imagine Beyond 3D (Special Award Available)** — *"AI 3D creation for interactive entertainment, digital art, product design and creative storytelling."*
-- **Double-Dip Prize Strategy:** A project built on Hi3D competes for the dedicated **Hi3D Special Award** and can simultaneously compete for the **RM5,000+ Main Prize Pool** when anchored to a real Malaysian problem (e.g., SME cross-border commerce, inclusive tactile/spatial accessibility, or cultural education).
-- **4× Team Hackathon Credit Pool (Claim Before Fri 4 Dec, 13:00 MYT):**
-  1. Each teammate creates an account at `https://hi3d.ai`.
-  2. Enter the **exact same sign-up email** in the hackathon membership registration sheet to receive **1 free month of Hi3D Pro** (~$19.90/mo value: **1,000 credits/month**, commercial usage rights, unlimited 3D downloads, priority queues, concurrent tasks) **+ bonus hackathon credits**.
-  3. Across 4 teammates: **4,000+ Pro credits + 4× bonus credits**.
+- **Official Scope:** **Hi3D Special Track | Imagine Beyond 3D (Special Award: RM 500)** — *"Use AI 3D tools to explore game environments, interactive characters, digital art, cultural and creative work, product and spatial design, or turn personal memories and stories into models, interactive experiences and product prototypes."*
+- **Prize-Stacking Strategy (Official Handbook Section 06):** A project built on Hi3D competes for the dedicated **Hi3D Special Award (RM 500)** AND can legally **combine** it on the same project with an Overall Placement (**Grand Prize RM 1,500** / **First Runner-up RM 1,000** / **Second Runner-up RM 500**) plus other Special Awards (**Best MVP RM 500**, **Best Social Impact RM 500**, **Most Promising Innovation RM 500**) when grounded in a strong Malaysian need (**30% rubric weight**).
+- **On-Site Hi3D Creator Workshop:** **Saturday, 5 December 2026, 13:30–14:30 MYT** at **Audi 6, APU KL** (AI 3D tools, text/image-to-3D workflows, and Hi3D Agent iteration).
+- **4× Team Hackathon Credit Pool (Claim Before Event):**
+  1. Each teammate creates an account at [https://www.hi3d.ai/](https://www.hi3d.ai/) (Google or email verification).
+  2. Download **Hi3D Agent** desktop client (Windows / Mac Apple Silicon / Mac Intel): [https://www.hi3d.ai/hi3d-agent](https://www.hi3d.ai/hi3d-agent) and sign in with the same account.
+  3. Enter the **exact same sign-up email** on the official [Hi3D Membership Registration Google Sheet](https://docs.google.com/spreadsheets/d/14Boldzg-b_-3WaQraamrI3HzvkxkphMhNy8SHVYdUJU/edit?usp=sharing) to receive **1 free month of Hi3D Pro** (~$19.90/mo value: **1,000 credits/month**, commercial usage rights, unlimited 3D downloads, priority queues, concurrent tasks) **+ bonus hackathon credits**.
+  4. Across 4 teammates: **4,000+ Pro credits + 4× bonus credits**.
   - **Credit Consumption Reference** (~$0.02/credit base; failed tasks auto-refund credits):
     - **`hitem3dv2.1` (Fast Mode):** ~25 credits per full model (~160+ models across 4,000 credits)
     - **`hi3dv3.0` (`2048quality`):** ~30 geometry + 10 texture + 5 PBR = **~45 credits** (~88+ high-res PBR models across 4,000 credits)

@@ -6,13 +6,30 @@ Team workspace, AI MVP codebase, ideation docs, and collaborator task tracker fo
 
 ## Event Schedule & Venue
 
-| Session | Date & Time (MYT, UTC+8) | Format / Location |
+| Milestone / Session | Date & Time (MYT, UTC+8) | Format / Location |
 | :--- | :--- | :--- |
-| Online Briefing & Team Matching | Fri, 4 Dec 2026 · 13:00–14:00 | Online (link via participant WhatsApp) |
-| In-Person Build, Testing, Demos & Pitching | Sat–Sun, 5–6 Dec 2026 (ends 14:30 Sun) | Asia Pacific University of Technology & Innovation (APU), Jalan Teknologi 5, Taman Teknologi Malaysia, 57000 Kuala Lumpur |
+| **Registration Deadline** | **Thu, 3 Dec 2026 · 12:00 noon** | Online ([luma.com/jaj86dvg](https://luma.com/jaj86dvg)) |
+| Online Introduction | Fri, 4 Dec 2026 · 13:00–14:00 | Online *(overview, tracks, rules & submissions; no matching inside this hour)* |
+| Day 1: Opening, Keynotes, **Hi3D Creator Workshop** & Build | Sat, 5 Dec 2026 · 09:00–18:00 | **Audi 6, Asia Pacific University (APU), Kuala Lumpur** *(Hi3D Workshop: `13:30–14:30`; no overnight campus access confirmed)* |
+| Day 2: Build & **Dual Project Submission Cutoff** | Sun, 6 Dec 2026 · 08:30–**12:00 noon** | Audi 6, APU KL · **Both Attrax + Feishu forms due 12:00 noon** |
+| Judging Round, Top 10 Pitches & Awards | Sun, 6 Dec 2026 · 13:00–17:30 | `13:00–15:00` Visiting judges · `15:00–16:30` Top 10 (3m pitch + 3m Q&A) · `16:30–17:30` Awards |
 
-- **Capacity & Team Size:** 150 participants · 3–5 members per team
-- **Prizes:** RM5,000+ prize pool + **Hi3D Special Award** (free 1-month Hi3D membership & bonus credits for registered participants)
+- **Scale & Logistics:** Target 200 participants · 3–5 per team · Drinking water provided on site *(meals, transport, and API tokens are self-arranged)*
+- **Official Handbook:** [docs/PARTICIPANT_HANDBOOK.md](docs/PARTICIPANT_HANDBOOK.md) · [Raw PDF](docs/reference/ATOX-TAMAPUSC-Participant-Handbook.pdf) · [Main Agenda Doc](https://docs.google.com/document/d/1gdzHdx1LuvddelqEd7FVu29qkW9z7x24krnm5eU38zw)
+
+## Quick Official Links & Submission Portals
+
+- **Claim Free Hi3D Pro + Bonus Credits (All 4 Members):** Sign up at [hi3d.ai](https://www.hi3d.ai/) -> enter exact sign-up email on [Hi3D Membership Registration Sheet](https://docs.google.com/spreadsheets/d/14Boldzg-b_-3WaQraamrI3HzvkxkphMhNy8SHVYdUJU/edit?usp=sharing)
+- **Download Hi3D Agent (Win / Mac Apple Silicon / Mac Intel):** [hi3d.ai/hi3d-agent](https://www.hi3d.ai/hi3d-agent)
+- **Submission #1 (Required by Sun 6 Dec, 12:00 noon):** [Attrax Demo Submission Portal](https://portfolio.attrax.ai/tamapusc)
+- **Submission #2 (Required by Sun 6 Dec, 12:00 noon):** [Project & PPT Submission Form (Feishu)](https://wcndia7nxaeh.feishu.cn/share/base/form/shrcn2Pf29vzhdVW7FlA7ErT3Zg)
+
+## Judging Rubric & RM 5,000 Cash Prize Pool
+
+- **Scoring Weights (100%):** **Local Need & Potential Impact (30%)** · Innovation & Creativity (20%) · AI Integration (20%) · Prototype Execution (20%) · Presentation & Pitch (10%). *(Must distinguish measured results from expected benefits and disclose AI tools/prior work.)*
+- **Prizes (RM 5,000 across 7 Awards — Placement + Special Awards Stack on One Project!):**
+  - *Overall Placements (RM 3,000, mutually exclusive):* Grand Prize **RM 1,500** · First Runner-up **RM 1,000** · Second Runner-up **RM 500**
+  - *Special Awards (RM 2,000, combinable with placements):* **Hi3D Special Award (RM 500)** · Best MVP (**RM 500**) · Best Social Impact (**RM 500**) · Most Promising Innovation (**RM 500**)
 
 ## Selected Competition Track
 
