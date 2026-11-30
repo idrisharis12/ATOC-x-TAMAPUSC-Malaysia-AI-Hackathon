@@ -1,5 +1,23 @@
 # Strategic Ideation & Track Analysis — ATOX x TAMAPUSC Malaysia AI Hackathon 2026
 
+> **LOCKED TEAM TRACK:** **Hi3D Special Track | Imagine Beyond 3D (Special Award Available)**
+> *AI 3D creation for interactive entertainment, digital art, product design, and creative storytelling.*
+>
+> **Master Convergence Thread:** [Issue #1 — Lock Final MVP Concept](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) (assigned to `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`)
+
+## 0. Hi3D Four-Pillar Starter Matrix (Brainstorming Fuel)
+
+Use these 4 starter concepts across Hi3D's official pillars as launchpads (or pitch fresh ideas in your assigned Phase 0 issues `#2`, `#3`, `#4`):
+
+| Hi3D Pillar | Starter Concept | Core Hi3D Workflow | 30-Second APU Stage Hook |
+| :--- | :--- | :--- | :--- |
+| **Product Design (× Cross-Border SME)** | **Gerai3D** | Single phone photo -> Hi3D `.glb` turntable + mobile AR QR + trilingual BM/EN/ZH listing | Snap an item on the judging table -> judges spin it in 3D/AR on their phones |
+| **Product Design (× Custom 3D Print)** | **KrafCetak AI** | Conversational `Hi3D Agent` customizer for Malaysian cultural souvenirs, packaging & print-ready `.stl` | Chat-edit a custom Raya/Malaysian souvenir live and export a slicer-ready `.stl` + print cost |
+| **Creative Storytelling & Digital Art** | **WarisanVerse** | Sketch/archival photo of Wayang Kulit, Wau Bulan, or Nyonya ware -> Hi3D `.glb` diorama + audio story stage | Drop a rough sketch -> interactive 3D heritage diorama with bilingual storytelling |
+| **Interactive Entertainment** | **ArenaForge / KampungQuest 3D** | Draw or prompt a prop/creature/weapon on mobile -> Hi3D `.glb` drops live into a playable WebGL/Godot arena | Judges prompt a custom prop on stage and watch it spawn live inside a playable 3D mini-game |
+
+---
+
 ## 1. Event Snapshot & Judging Meta
 
 - **Dates & Venue:** Fri 4 Dec 2026 (13:00–14:00 MYT online briefing & matching) · Sat–Sun 5–6 Dec 2026 (in-person build, testing, demos & pitching until 14:30 MYT) at **Asia Pacific University (APU), Kuala Lumpur**.

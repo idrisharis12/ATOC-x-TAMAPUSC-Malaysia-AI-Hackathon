@@ -14,9 +14,16 @@ Team workspace, AI MVP codebase, ideation docs, and collaborator task tracker fo
 - **Capacity & Team Size:** 150 participants · 3–5 members per team
 - **Prizes:** RM5,000+ prize pool + **Hi3D Special Award** (free 1-month Hi3D membership & bonus credits for registered participants)
 
-## Official Competition Tracks
+## Selected Competition Track
 
-1. **Hi3D Special Track | Imagine Beyond 3D** *(Special Award Available)* — AI 3D creation for interactive entertainment, digital art, product design, and creative storytelling.
+> **Locked Track:** **Hi3D Special Track | Imagine Beyond 3D (Special Award Available)** — *AI 3D creation for interactive entertainment, digital art, product design, and creative storytelling.*
+>
+> Active Phase 0 Concept Convergence Hub: [Issue #1 — Lock Final MVP Concept](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1)
+
+<details>
+<summary>All 7 Official Event Tracks</summary>
+
+1. **Hi3D Special Track | Imagine Beyond 3D** *(Selected · Special Award Available)* — AI 3D creation for interactive entertainment, digital art, product design, and creative storytelling.
 2. **Inclusive Services & Language Accessibility** — Multilingual services, accessible information, and community navigation.
 3. **SMEs & Cross-Border Commerce** — Tools for small businesses, multilingual customer service, and business operations.
 4. **Climate Resilience & Circular Cities** — Climate adaptation, recycling, resource reuse, and building energy efficiency.
@@ -24,7 +31,9 @@ Team workspace, AI MVP codebase, ideation docs, and collaborator task tracker fo
 6. **Education, Skills & Employment** — Learning support, skills portfolios, project experience, and job matching.
 7. **Community Health & Wellbeing** — Non-diagnostic service navigation, wellbeing support, and care coordination.
 
-See [docs/IDEATION.md](docs/IDEATION.md) for the full strategic track analysis and shortlisted Malaysian AI MVP concepts.
+</details>
+
+See [docs/IDEATION.md](docs/IDEATION.md) for the Hi3D track ideation matrix and starter concepts.
 
 ## Team & Collaborators
 
@@ -32,7 +41,7 @@ See [docs/IDEATION.md](docs/IDEATION.md) for the full strategic track analysis a
 | :--- | :--- | :--- | :--- |
 | `@idrisharis12` | Blakie (Idris Haris) | Project Lead · Architecture & AI/3D Integration | Active (`admin`) |
 | `@NurNabihahMirza` | Nur Nabihah Mirza | Collaborator | Active (`write`) |
-| `@Nexoxeus` | Nurul Haidah | Collaborator | Invited (`write` — pending acceptance) |
+| `@Nexoxeus` | Nurul Haidah | Collaborator | Active (`write`) |
 
 ## Core Hackathon Deliverables
 
