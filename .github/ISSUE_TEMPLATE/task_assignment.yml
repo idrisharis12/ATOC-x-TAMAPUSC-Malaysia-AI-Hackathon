@@ -1,0 +1,72 @@
+name: Task Assignment
+description: Assign a hackathon deliverable, engineering slice, or pitch task to one or more collaborators
+title: "[Task] "
+labels: ["task"]
+body:
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Hackathon Phase
+      description: Which sprint milestone does this task belong to?
+      options:
+        - "Phase 0: Onboarding & Problem Alignment"
+        - "Phase 1: Core AI & MVP Build"
+        - "Phase 2: End-to-End Integration & QA"
+        - "Phase 3: Pitch Deck & Live Demo Readiness"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Workstream / Area
+      description: Primary technical or pitch domain for this task.
+      options:
+        - "AI / LLM Engine"
+        - "Backend / API"
+        - "Frontend / UI-UX"
+        - "Data & Prompts"
+        - "Pitch & Documentation"
+        - "DevOps & Demo"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - "P0 - Critical Blocker"
+        - "P1 - High (Core MVP)"
+        - "P2 - Normal (Polish / Stretch)"
+    validations:
+      required: true
+
+  - type: input
+    id: owner
+    attributes:
+      label: Assigned Collaborator(s)
+      description: Tag GitHub handles (works even before a pending collaborator accepts their invite).
+      placeholder: "@Nexoxeus, @NurNabihahMirza, @idrisharis12"
+    validations:
+      required: false
+
+  - type: textarea
+    id: objective
+    attributes:
+      label: Scope & Deliverable
+      description: Concrete outcome, inputs/outputs, or dependencies required.
+      placeholder: Describe what needs to be built, researched, or delivered.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria (Definition of Done)
+      value: |
+        - [ ] Implementation complete and tested locally
+        - [ ] PR opened and linked to this issue
+        - [ ] Verified in end-to-end demo flow
+    validations:
+      required: true
