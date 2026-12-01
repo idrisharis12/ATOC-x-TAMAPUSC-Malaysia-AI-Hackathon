@@ -6,6 +6,8 @@
 > **Master Convergence Thread:** [Issue #1 — Lock Final MVP Concept](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) (all 4 teammates: `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz`)
 >
 > **Handbook Rubric Revamp & 2-Project Strategy:** See [docs/HANDBOOK_REVAMP_MULTI_PROJECT.md](HANDBOOK_REVAMP_MULTI_PROJECT.md) for the updated Tier-1 shortlist aligned to the 30% `Local Need` rubric, `Measured Results vs. Expected Benefits`, and Multi-Project Twin-Engine execution plan.
+>
+> **Decided Shortlist & Apexelerate Validation:** See [docs/DECIDED_IDEAS_APEXELERATE.md](DECIDED_IDEAS_APEXELERATE.md) for the 3 team-selected ideas (`Pasang3D` 85/100 [#8](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/8), `RuangCetak AI` 82/100 [#9](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/9), `BanjirSim 3D` 80/100 [#10](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/10)) and active Phase 1 collaborator issues (`#11`–`#14`).
 
 ---
 

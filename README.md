@@ -35,7 +35,9 @@ Team workspace, AI MVP codebase, ideation docs, and collaborator task tracker fo
 
 > **Locked Track:** **Hi3D Special Track | Imagine Beyond 3D (Special Award Available)** — *AI 3D creation for interactive entertainment, digital art, product design, and creative storytelling.*
 >
-> Active Phase 0 Concept Convergence Hub: [Issue #1 — Lock Final MVP Concept](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1)
+> **Decided Shortlist (Apexelerate Validated):** [docs/DECIDED_IDEAS_APEXELERATE.md](docs/DECIDED_IDEAS_APEXELERATE.md) — [Issue #8 (`Pasang3D` 85/100)](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/8) · [Issue #9 (`RuangCetak AI` 82/100)](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/9) · [Issue #10 (`BanjirSim 3D` 80/100)](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/10)
+>
+> Phase 0 Convergence Archive: [Issue #1 — Lock Final MVP Concept](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) *(Closed)*
 
 <details>
 <summary>All 7 Official Event Tracks</summary>
