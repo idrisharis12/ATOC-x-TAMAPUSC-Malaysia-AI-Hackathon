@@ -189,3 +189,20 @@ Regardless of whether `#1 Gerai3D`, `#2 Pasang3D`, `#3 RuangCetak AI`, or `#4 Ba
    - **Option C:** `RuangCetak 3D` (Vision-to-3D-print home organizer & circular repair parts).
 2. **Lock Decision:** Post chosen concept to [Issue #1](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1).
 3. **Execute Sprint Kickoff:** Update [docs/TASKS.md](TASKS.md) and generate Phase 1 engineering issues.
+
+## 10 High‑Scoring Hi3D Project Ideas (Near‑Maximum Evaluation)
+
+| # | Project | Primary Track(s) | Why it scores high |
+|---|---------|------------------|--------------------|
+| 1 | **Gerai3D (BazaarForge)** | SMEs × Cross‑Border Commerce + Hi3D Special (Product Design) | Solves a concrete Malaysian SME pain point, uses full photo‑to‑3D pipeline, trilingual AR, double‑dip prize eligibility. |
+| 2 | **Pasang3D (RepairManual 3D)** | Inclusive Services × Education + Hi3D Special (Splitting) | Turns 2‑D manuals into interactive exploded‑view 3‑D guides with STL export, language‑agnostic, showcases model‑splitting. |
+| 3 | **RuangCetak AI (HomeForge 3D)** | Climate Resilience × Circular Cities + Hi3D Special (CAD) | Photo‑to‑custom 3‑D printable accessories for home organization/repair, tangible 3‑D‑only value. |
+| 4 | **BanjirSim 3D (MonsoonGuard AI)** | Climate Resilience × Smart Mobility + Hi3D Special | 3‑D neighbourhood flood‑level simulation with mitigation suggestions – high local relevance, impossible in 2‑D. |
+| 5 | **JejakAPU 3D (Campus Navigator)** | Smart Mobility × Inclusive Services + Hi3D Special | Multilingual voice + 3‑D step‑free campus map with live crowd/queue overlay – home‑court advantage. |
+| 6 | **LiveShowroom 3D (TikTokForge)** | SMEs × Cross‑Border Commerce + Hi3D Special (Marketing) | Real‑time OBS overlay rendering 3‑D product turntables driven by chat commands during TikTok Live. |
+| 7 | **RumahSelamat 3D (HazardMap AI)** | Community Health × Inclusive Services + Hi3D Special | Photo‑based safety‑hazard detection, 3‑D risk viz, printable assistive parts for elderly safety. |
+| 8 | **SuaraRasa 3D (TactileSound)** | Inclusive Services × Digital Art + Hi3D Special (Relief) | Captures spatial audio and generates 3‑D visual ripples and 2.5‑D tactile‑relief meshes (STL) for the deaf. |
+| 9 | **WarisanVerse (Living Heritage Studio)** | Digital Art × Education + Hi3D Special | Sketches or archival photos → story‑annotated 3‑D dioramas with bilingual audio, preserving Malaysian heritage. |
+|10| **Rave3D (VibeSync)** | Interactive Entertainment + Hi3D Special | Real‑time audio‑reactive 3‑D avatars and environments for club/festival visuals – strong wow factor. |
+
+These ideas are already reflected in the evaluation matrix (see `docs/IDEATION.md`), and the top‑3 tier (Gerai3D, Pasang3D, RuangCetak AI) are ready for a double‑dip submission.
