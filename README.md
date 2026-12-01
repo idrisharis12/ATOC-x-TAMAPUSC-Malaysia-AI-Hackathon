@@ -35,9 +35,9 @@ Team workspace, AI MVP codebase, ideation docs, and collaborator task tracker fo
 
 > **Locked Track:** **Hi3D Special Track | Imagine Beyond 3D (Special Award Available)** — *AI 3D creation for interactive entertainment, digital art, product design, and creative storytelling.*
 >
-> **Decided Shortlist (Apexelerate Validated):** [docs/DECIDED_IDEAS_APEXELERATE.md](docs/DECIDED_IDEAS_APEXELERATE.md) — [Issue #8 (`Pasang3D` 85/100)](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/8) · [Issue #9 (`RuangCetak AI` 82/100)](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/9) · [Issue #10 (`BanjirSim 3D` 80/100)](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/10)
+> **Priority #1 Active Build (`Pasang3D / RepairManual 3D` — `85/100` Apexelerate):** [Issue #15 — Master Roadmap](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/15) · Individual Tasks: [#16 `@idrisharis12`](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/16) · [#17 `@NurNabihahMirza`](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/17) · [#18 `@Nexoxeus`](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/18) · [#19 `@effahanifkrz`](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/19)
 >
-> Phase 0 Convergence Archive: [Issue #1 — Lock Final MVP Concept](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) *(Closed)*
+> **Full Shortlist & Stretch Queue (`#2 RuangCetak AI` -> `#3 BanjirSim 3D`):** [docs/DECIDED_IDEAS_APEXELERATE.md](docs/DECIDED_IDEAS_APEXELERATE.md)
 
 <details>
 <summary>All 7 Official Event Tracks</summary>
@@ -58,10 +58,10 @@ See [docs/HANDBOOK_REVAMP_MULTI_PROJECT.md](docs/HANDBOOK_REVAMP_MULTI_PROJECT.m
 
 | GitHub | Name | Role / Focus | Access Status |
 | :--- | :--- | :--- | :--- |
-| `@idrisharis12` | Blakie (Idris Haris) | Project Lead · Architecture & AI/3D Integration | Active (`admin`) |
-| `@NurNabihahMirza` | Nur Nabihah Mirza | Collaborator | Active (`write`) |
-| `@Nexoxeus` | Nurul Haidah | Collaborator | Active (`write`) |
-| `@effahanifkrz` | Effa Hanif | Collaborator | Invited (`write` — pending acceptance) |
+| `@idrisharis12` | Blakie (Idris Haris) | Overall Lead · Full-Stack & 3D Exploded-View Integration | Active (`admin`) |
+| `@NurNabihahMirza` | Nur Nabihah Mirza | Backend Engineering · Vision API & Hi3D Splitting Pipeline | Active (`write`) |
+| `@Nexoxeus` | Nurul Haidah | Frontend UI/UX Implementation · Business Model & Pitch Lead | Active (`write`) |
+| `@effahanifkrz` | Effa Hanif (Hani) | Product UI/UX Designer · Feature Ideation & User Research | Active (`write`) |
 
 ## Core Hackathon Deliverables
 

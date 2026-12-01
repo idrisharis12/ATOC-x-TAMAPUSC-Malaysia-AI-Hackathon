@@ -2,7 +2,9 @@
 
 > **Team Decision (Phase 1):** Three top-rated Hi3D concepts validated via **Apexelerate Idea Lab** (`Looks new` across all three: `85/100`, `82/100`, `80/100`) and mapped into our **2-Project Twin-Engine Submission** for **ATOX × TAMAPUSC Malaysia AI Hackathon 2026**.
 >
-> **Team Roster (All 4):** `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz` *(pending GitHub invite)*
+> **Team Roster (All 4 Active):** `@idrisharis12` (Idris), `@NurNabihahMirza` (Nabihah), `@Nexoxeus` (Haidah), `@effahanifkrz` (Hani)
+>
+> **Locked Priority Build Order:** **#1 `Pasang3D`** ([Master #15](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/15)) -> **#2 `RuangCetak AI`** *(if time permits after Sat 22:00 check)* -> **#3 `BanjirSim 3D`** *(stretch)*
 
 ---
 
@@ -77,11 +79,11 @@ Per the [Participant Handbook](PARTICIPANT_HANDBOOK.md) and [Multi-Project Strat
 
 ---
 
-## 3. 4-Collaborator Phase 1 Execution Matrix
+## 3. 4-Collaborator Phase 1 Execution Matrix (`Pasang3D` Priority #1)
 
-| Collaborator | Primary Workstream | Deliverables Across Decided Ideas (`Pasang3D`, `RuangCetak AI`, `BanjirSim 3D`) |
+| Collaborator | Role & Issue | Core Deliverables for `Pasang3D` |
 | :--- | :--- | :--- |
-| **`@idrisharis12`** | **Backend Architecture, Hi3D API & Elevation Engine** | Shared `packages/hi3d-core` (Hi3D auth, `/submit`, `/open-api/v1/split/create-task`, 1-hour URL downloader & local cache), Vision OCR/dimension prompt chains, `PegKit` parametric STL logic, and `BanjirSim 3D` postcode elevation/breach API. |
-| **`@NurNabihahMirza`** | **Interactive 3D WebGL & Mobile AR Frontend** | Next.js/React + Three.js / `<model-viewer>` UI: animated exploded-view slider & screw-order highlighter (`Pasang3D`), mobile QR `USDZ`/`GLB` AR fit preview & MYR quote card (`RuangCetak AI`), and `+0.5m`–`+2.0m` flood-rise slider & breach HUD (`BanjirSim 3D`). |
-| **`@Nexoxeus`** | **Malaysian Datasets, Wedge Specs & Pitch Choreography** | ASEAN appliance error-code corpus (`Pasang3D`), Malaysian household fitting dimensions & local print-farm MYR pricing (`RuangCetak AI / RepairPrint MY`), JPS/DID `publicinfobanjir` & Taman Sri Muda / APU scenarios (`BanjirSim 3D`), plus 2-project Attrax/Feishu pitch decks (`Measured Results` vs `Expected Benefits`). |
-| **`@effahanifkrz`** | **Offline Hi3D Asset Cache, Slicer QA, APU Testing & Demo Media** | Pre-generate & cache offline `.glb`/`.usdz`/`.stl` demo assets (zero Audi 6 Wi-Fi risk), verify watertight `.stl`/`.3mf` printability & gram/MYR estimates in OrcaSlicer/Bambu Studio, run Saturday APU peer tests (`Measured Results`), and record fallback demo videos before Sun 12:00 noon. |
+| **`@idrisharis12`** *(Idris)* | **Overall Lead, Full-Stack & 3D Engine** ([#16](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/16)) | App scaffold & TypeScript contracts, interactive Three.js / `<model-viewer>` exploded-view viewport (`ball`/`pin`/`dovetail` joint animation + AR QR), `.stl` OrcaSlicer proof, PR reviews & deployment. |
+| **`@NurNabihahMirza`** *(Nabihah)* | **Backend & AI/Hi3D Pipeline** ([#17](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/17)) | `hi3d-core` Open API & `/open-api/v1/split/create-task` orchestration, 1-hour signed-URL local `.glb`/`.stl` offline cache, `POST /api/analyze-repair` Vision error-code/barcode analyzer, and seeded demo cache. |
+| **`@Nexoxeus`** *(Haidah)* | **Frontend UI/UX & Business Pitch** ([#18](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/18)) | React/Tailwind repair studio screens built from Hani's wireframes (scanner, step cards, trilingual toggle, `.stl` RM savings modal), ASEAN Right-to-Repair startup business model, Attrax + Feishu forms & 3-minute stage pitch. |
+| **`@effahanifkrz`** *(Hani)* | **Product UI/UX Designer, Ideation & Research** ([#19](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/19)) | Top 3 Malaysian appliance/furniture repair case research, zero-language-barrier UI/UX wireframes & visual icons, standout UX micro-feature ideation, and Saturday 10-person APU A/B user test (`Measured Results`). |

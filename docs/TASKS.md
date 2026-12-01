@@ -3,6 +3,7 @@
 Central task matrix for **ATOX x TAMAPUSC Malaysia AI Hackathon 2026**, synced with GitHub Issues and Milestones.
 
 - **Selected Track:** **Hi3D Special Track | Imagine Beyond 3D (Special Award Available)**
+- **Locked Priority #1 Build:** **Pasang3D / RepairManual 3D** (`Repair3D Parts-on-Demand` · `85/100` Apexelerate Originality)
 
 ## Status Legend
 - `TODO` — Queued, ready to pick up
@@ -11,40 +12,35 @@ Central task matrix for **ATOX x TAMAPUSC Malaysia AI Hackathon 2026**, synced w
 - `BLOCKED` — Waiting on a decision, API key, or dependency
 - `DONE` — Merged to `main` and verified
 
-## Collaborator Roster
-- `@idrisharis12` — Admin / Lead (Active)
-- `@NurNabihahMirza` — Collaborator (Active)
-- `@Nexoxeus` — Collaborator (Active)
-- `@effahanifkrz` — Collaborator (Invited — pending acceptance)
+## Collaborator Roster (All 4 Active)
+- `@idrisharis12` (**Idris**) — Overall Project Lead, Full-Stack Integration & 3D Exploded-View Engine (`admin`)
+- `@NurNabihahMirza` (**Nabihah**) — Backend Engineering, Vision Error-Code API & Hi3D Splitting Pipeline (`write`)
+- `@Nexoxeus` (**Haidah**) — Frontend UI/UX Implementation, Business Model & Pitch Choreography (`write`)
+- `@effahanifkrz` (**Hani**) — Product UI/UX Designer, Feature Ideation & Appliance User Research (`write`)
 
 ---
 
-## Phase 0: Onboarding & Problem Alignment
+## Priority #1 Sprint: `Pasang3D` (`Phase 1: Core AI & MVP Build`)
 | Issue | Task | Workstream | Priority | Owner(s) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [#1](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/1) | Lock Final MVP Concept — Hi3D Special Track: Imagine Beyond 3D | `pitch-docs` · `track: hi3d` | `P0: critical` | `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz` *(pending invite)* | `DONE` |
-| [#2](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/2) | Hi3D Special Track \| Imagine Beyond 3D — Idea Pitch | `track: hi3d` | `P1: high` | `@idrisharis12` | `DONE` |
-| [#3](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/3) | Hi3D Special Track \| Imagine Beyond 3D — Idea Pitch | `track: hi3d` | `P1: high` | `@NurNabihahMirza` | `DONE` |
-| [#4](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/4) | Hi3D Special Track \| Imagine Beyond 3D — Idea Pitch | `track: hi3d` | `P1: high` | `@Nexoxeus` | `DONE` ([PR #6](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/pull/6)) |
-| [#5](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/5) | Hi3D Special Track \| Imagine Beyond 3D — Idea Pitch | `track: hi3d` | `P1: high` | `@effahanifkrz` *(pending invite)* | `DONE` |
+| [#15](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/15) | `[Pasang3D · Master]` Priority #1 Build — RepairManual 3D (Exploded View & Printable STL) | `ai-ml` · `deliverable` · `track: hi3d` | `P0: critical` | `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz` | `TODO` |
+| [#16](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/16) | `[Pasang3D][@idrisharis12]` Overall Lead, Full-Stack Integration & 3D Exploded-View Engine | `frontend` · `devops` · `track: hi3d` | `P0: critical` | `@idrisharis12` | `TODO` |
+| [#17](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/17) | `[Pasang3D][@NurNabihahMirza]` Backend API, Vision Error-Code Analyzer & Hi3D Splitting Pipeline | `backend` · `ai-ml` · `track: hi3d` | `P1: high` | `@NurNabihahMirza` | `TODO` |
+| [#18](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/18) | `[Pasang3D][@Nexoxeus]` Frontend UI/UX Implementation, Business Model & Pitch Strategy | `frontend` · `pitch-docs` · `track: hi3d` | `P1: high` | `@Nexoxeus` | `TODO` |
+| [#19](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/19) | `[Pasang3D][@effahanifkrz]` Product UI/UX Design, Feature Ideation & Appliance User Research | `frontend` · `pitch-docs` · `accessibility` · `track: hi3d` | `P1: high` | `@effahanifkrz` | `TODO` |
 
-## Phase 1: Core AI & MVP Build
-| Issue | Task | Workstream | Priority | Owner(s) | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| [#8](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/8) | [Decided Idea 1 · 85/100] Pasang3D / RepairManual 3D — Repair3D Parts-on-Demand | `ai-ml` · `deliverable` · `track: hi3d` | `P0: critical` | `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz` *(pending invite)* | `TODO` |
-| [#9](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/9) | [Decided Idea 2 · 82/100] RuangCetak AI / HomeForge 3D — PegKit & RepairPrint MY | `ai-ml` · `deliverable` · `track: hi3d` | `P0: critical` | `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz` *(pending invite)* | `TODO` |
-| [#10](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/10) | [Decided Idea 3 · 80/100] BanjirSim 3D / MonsoonGuard AI — Doorstep Breach Mode | `ai-ml` · `deliverable` · `track: hi3d` | `P0: critical` | `@idrisharis12`, `@NurNabihahMirza`, `@Nexoxeus`, `@effahanifkrz` *(pending invite)* | `TODO` |
-| [#11](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/11) | [Phase 1][@idrisharis12] Backend Architecture, Hi3D Split/3D API Pipeline & Elevation Engine | `backend` · `ai-ml` · `track: hi3d` | `P1: high` | `@idrisharis12` | `TODO` |
-| [#12](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/12) | [Phase 1][@NurNabihahMirza] Interactive 3D WebGL/AR Frontend — Exploded Slider, AR Fit Preview & Flood Rise UI | `frontend` · `track: hi3d` | `P1: high` | `@NurNabihahMirza` | `TODO` |
-| [#13](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/13) | [Phase 1][@Nexoxeus] Malaysian Datasets, Apexelerate Wedge Specs & Dual-Project Pitch Choreography | `pitch-docs` · `track: hi3d` | `P1: high` | `@Nexoxeus` | `TODO` |
-| [#14](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/14) | [Phase 1][@effahanifkrz] Offline Hi3D Asset Cache, Slicer STL Verification, APU User Testing & Demo Media | `devops` · `pitch-docs` · `track: hi3d` | `P1: high` | `@effahanifkrz` *(pending invite)* | `TODO` |
+## Stretch Queue (Unlock If Time Permits After `Pasang3D` Sat 22:00 Checkpoint)
+1. **Priority #2 — `RuangCetak AI / HomeForge 3D`** (`82/100` · `PegKit` + `RepairPrint MY`, ~80% shared `hi3d-core` & `.stl`/AR code with `Pasang3D`).
+2. **Priority #3 — `BanjirSim 3D / MonsoonGuard AI`** (`80/100` · `Doorstep Breach Mode`, stretch only if ahead of schedule).
+
+See [docs/DECIDED_IDEAS_APEXELERATE.md](DECIDED_IDEAS_APEXELERATE.md) for full Apexelerate validation details.
 
 ## Phase 2: End-to-End Integration & QA
 | Issue | Task | Workstream | Priority | Owner(s) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| — | *Awaiting Phase 1 completion* | — | — | — | — |
+| — | *Scheduled after Phase 1 `Pasang3D` core build* | — | — | — | — |
 
 ## Phase 3: Pitch Deck & Live Demo Readiness
 | Issue | Task | Workstream | Priority | Owner(s) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| — | *Awaiting integration freeze* | — | — | — | — |
+| — | *Target Sun 6 Dec 10:45 AM code freeze · 12:00 noon Attrax + Feishu cutoff* | — | — | — | — |

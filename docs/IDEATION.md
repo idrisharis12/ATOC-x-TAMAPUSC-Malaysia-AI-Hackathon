@@ -7,7 +7,7 @@
 >
 > **Handbook Rubric Revamp & 2-Project Strategy:** See [docs/HANDBOOK_REVAMP_MULTI_PROJECT.md](HANDBOOK_REVAMP_MULTI_PROJECT.md) for the updated Tier-1 shortlist aligned to the 30% `Local Need` rubric, `Measured Results vs. Expected Benefits`, and Multi-Project Twin-Engine execution plan.
 >
-> **Decided Shortlist & Apexelerate Validation:** See [docs/DECIDED_IDEAS_APEXELERATE.md](DECIDED_IDEAS_APEXELERATE.md) for the 3 team-selected ideas (`Pasang3D` 85/100 [#8](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/8), `RuangCetak AI` 82/100 [#9](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/9), `BanjirSim 3D` 80/100 [#10](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/10)) and active Phase 1 collaborator issues (`#11`–`#14`).
+> **Active Priority #1 Sprint (`Pasang3D`):** [Issue #15 — Master Roadmap](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/15) (Individual role issues: [#16 `@idrisharis12`](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/16) · [#17 `@NurNabihahMirza`](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/17) · [#18 `@Nexoxeus`](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/18) · [#19 `@effahanifkrz`](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/19)) · Full Apexelerate validation & stretch queue in [docs/DECIDED_IDEAS_APEXELERATE.md](DECIDED_IDEAS_APEXELERATE.md).
 
 ---
 
@@ -171,16 +171,14 @@ Detailed analysis of the 8 brainstormed ideas, evaluating how each aligns with H
 
 ---
 
-## 6. Recommended 4-Collaborator Workstream Split
-
-Regardless of whether `#1 Gerai3D`, `#2 Pasang3D`, `#3 RuangCetak AI`, or `#4 BanjirSim 3D` is selected as the final lock:
+## 6. Locked 4-Collaborator Workstream Split (`Pasang3D` Priority #1)
 
 | Collaborator | Primary Responsibility | Key Deliverables |
 | :--- | :--- | :--- |
-| **`@idrisharis12`** *(Project Lead)* | **Backend Architecture & Hi3D Pipeline** | FastAPI/Next.js backend routes, Hi3D API token auth & task orchestration (`submit-task`, `query-task`, `split`), prompt chains, local asset caching. |
-| **`@NurNabihahMirza`** | **Frontend Experience & 3D Interactive UI** | Next.js / React application, Three.js / `<model-viewer>` turntable, exploded view slider / AR Quick Look launcher (`.usdz`/`.glb`), responsive mobile view. |
-| **`@Nexoxeus`** | **Malaysian Context, Corpus & Pitch Choreography** | Curated Malaysian datasets/scenarios, trilingual prompt templates (BM/EN/ZH), business model validation for ATOX/Watcha, 3-minute pitch deck and rehearsed stage script. |
-| **`@effahanifkrz`** | **QA, Pre-generated Asset Fallbacks & Demo Media** | Pre-generating offline 3D showcase cache to eliminate Wi-Fi latency risk, video walkthrough recording, user journey verification across devices. |
+| **`@idrisharis12`** *(Idris · Project Lead)* | **Overall Lead, Full-Stack & 3D Exploded-View Engine** ([#16](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/16)) | App scaffold & TypeScript contracts, interactive Three.js / `<model-viewer>` exploded-view viewport (`ball`/`pin`/`dovetail` joints + AR QR), OrcaSlicer `.stl` proof, PR reviews & deployment. |
+| **`@NurNabihahMirza`** *(Nabihah)* | **Backend Engineering & AI/Hi3D Pipeline** ([#17](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/17)) | Hi3D Open API & `/open-api/v1/split/create-task` orchestration, 1-hour signed-URL offline `.glb`/`.stl` cache, `POST /api/analyze-repair` Vision error-code analyzer, and seeded demo cache. |
+| **`@Nexoxeus`** *(Haidah)* | **Frontend UI/UX Implementation & Business Pitch** ([#18](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/18)) | React/Tailwind repair studio screens built from Hani's wireframes, trilingual toggle, `.stl` RM savings modal, ASEAN Right-to-Repair startup business case, Attrax + Feishu forms & 3-minute stage pitch. |
+| **`@effahanifkrz`** *(Hani)* | **Product UI/UX Designer, Feature Ideation & User Research** ([#19](https://github.com/idrisharis12/ATOC-x-TAMAPUSC-Malaysia-AI-Hackathon/issues/19)) | Top 3 Malaysian appliance/furniture repair case research, zero-language-barrier UI/UX wireframes & visual icons, standout UX micro-feature ideation, and Saturday 10-person APU A/B user test (`Measured Results`). |
 
 ---
 
