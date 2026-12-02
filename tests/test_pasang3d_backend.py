@@ -1,0 +1,110 @@
+import json
+import os
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from backend.hi3d_client import Hi3DClient, encode_multipart_form, sanitize_segment, validate_remote_url
+from backend.repair_analyzer import analyze_repair_input, load_manifest
+from backend.server import create_server
+
+
+class TestPasang3DManifestAndAnalyzer(unittest.TestCase):
+    def test_manifest_has_three_complete_trilingual_sessions(self):
+        sessions = load_manifest()
+        self.assertEqual(len(sessions), 3)
+
+        for session in sessions:
+            part_ids = {p["partId"] for p in session["parts"]}
+            self.assertGreaterEqual(len(part_ids), 4)
+            for lang in ("en", "ms", "zh"):
+                self.assertTrue(session["summary"][lang].strip())
+            for step in session["steps"]:
+                self.assertIn(step["targetPartId"], part_ids)
+                for lang in ("en", "ms", "zh"):
+                    self.assertTrue(step["instruction"][lang].strip())
+            fix = session["printableFix"]
+            self.assertIn(fix["partId"], part_ids)
+            self.assertLess(fix["estimatedCostMyr"], fix["oemReplacementMyr"])
+
+    def test_analyzer_routes_all_three_malaysian_scenarios(self):
+        fridge = analyze_repair_input(query_text="Panasonic peti sejuk shelf clip broken")
+        self.assertEqual(fridge["session"]["id"], "panasonic-fridge-shelf-clip")
+
+        fan = analyze_repair_input(error_code="SF-TILT", query_text="Khind stand fan drooping")
+        self.assertEqual(fan["session"]["id"], "khind-fan-neck-joint")
+
+        ikea = analyze_repair_input(query_text="IKEA LACK shelf cam lock stripped")
+        self.assertEqual(ikea["session"]["id"], "ikea-lack-cam-bracket")
+
+
+class TestHi3DClientSecurity(unittest.TestCase):
+    def test_rejects_path_traversal_and_non_https_urls(self):
+        client = Hi3DClient(access_key="", secret_key="")
+        with self.assertRaises(ValueError):
+            sanitize_segment("../evil.stl")
+        with self.assertRaises(ValueError):
+            client.resolve_cache_path("valid-id", "../../etc/passwd")
+        with self.assertRaises(ValueError):
+            validate_remote_url("http://insecure.example.com/a.glb")
+        with self.assertRaises(ValueError):
+            validate_remote_url("file:///etc/passwd")
+
+    def test_multipart_encoding_contains_fields_and_file_bytes(self):
+        body, ctype = encode_multipart_form(
+            fields={"model": "hitem3dv2.1", "export_format": "glb"},
+            files=[("images", "sample.png", b"\x89PNGtest")],
+        )
+        self.assertIn("multipart/form-data; boundary=", ctype)
+        self.assertIn(b'name="model"', body)
+        self.assertIn(b"hitem3dv2.1", body)
+        self.assertIn(b'filename="sample.png"', body)
+        self.assertIn(b"\x89PNGtest", body)
+
+
+class TestPasang3DHttpServer(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        os.environ["PASANG3D_QUIET_LOGS"] = "1"
+        cls.server = create_server("127.0.0.1", 0)
+        cls.port = cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=2)
+
+    def _request_json(self, path: str, method: str = "GET", payload: dict | None = None):
+        data = json.dumps(payload).encode("utf-8") if payload is not None else None
+        headers = {"Content-Type": "application/json"} if data is not None else {}
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data=data, method=method, headers=headers)
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+
+    def test_health_repairs_and_analyze_endpoints(self):
+        status, health = self._request_json("/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(health["status"], "ok")
+        self.assertEqual(health["cachedRepairs"], 3)
+
+        status, repairs = self._request_json("/api/repairs")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(repairs["sessions"]), 3)
+
+        status, analyzed = self._request_json(
+            "/api/analyze-repair",
+            method="POST",
+            payload={"query": "broken khind kipas neck", "errorCode": "SF-TILT"},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(analyzed["session"]["id"], "khind-fan-neck-joint")
+        self.assertGreaterEqual(analyzed["latencyMs"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

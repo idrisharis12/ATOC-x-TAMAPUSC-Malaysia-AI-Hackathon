@@ -63,6 +63,24 @@ See [docs/HANDBOOK_REVAMP_MULTI_PROJECT.md](docs/HANDBOOK_REVAMP_MULTI_PROJECT.m
 | `@Nexoxeus` | Nurul Haidah | Frontend UI/UX Implementation · Business Model & Pitch Lead | Active (`write`) |
 | `@effahanifkrz` | Effa Hanif (Hani) | Product UI/UX Designer · Feature Ideation & User Research | Active (`write`) |
 
+## Quick Start (Run `Pasang3D` Locally)
+
+```bash
+# 1. Copy environment template (optional: works offline in Instant Verified Cache mode without keys)
+cp .env.example .env
+
+# 2. Start zero-dependency Python backend (port 8000 — Nabihah #17 workspace: backend/)
+python3 backend/server.py
+
+# 3. In a second terminal, start the React + Three.js 3D Exploded-View app (port 5173)
+cd web
+npm install
+npm run dev
+```
+
+- **Run all backend & CLI unit tests:** `python3 -m unittest discover -s tests -v`
+- **Production frontend build check:** `cd web && npm run build`
+
 ## Core Hackathon Deliverables
 
 - [ ] **Functional AI MVP** — Working prototype with demonstrable AI/agent core solving a real Malaysian problem

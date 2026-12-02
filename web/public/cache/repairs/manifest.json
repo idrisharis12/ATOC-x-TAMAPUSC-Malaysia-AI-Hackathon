@@ -1,0 +1,442 @@
+{
+  "version": "1.0.0",
+  "project": "Pasang3D",
+  "sessions": [
+    {
+      "id": "panasonic-fridge-shelf-clip",
+      "applianceName": "Panasonic NR-BL307 Door Bottle Shelf",
+      "category": "Kitchen Appliance",
+      "errorCode": "E-CLIP",
+      "keywords": [
+        "fridge",
+        "refrigerator",
+        "panasonic",
+        "shelf",
+        "clip",
+        "bracket",
+        "door",
+        "bottle",
+        "peti sejuk",
+        "e-clip"
+      ],
+      "cachedMode": true,
+      "splitGlbUrl": "/cache/repairs/panasonic-fridge-shelf-clip/assembly.glb",
+      "summary": {
+        "en": "Snapped right-side retainer lug causes the bottle tray to tilt and fall whenever the fridge door opens.",
+        "ms": "Klip penahan sebelah kanan patah menyebabkan rak botol senget dan jatuh bila pintu peti sejuk dibuka.",
+        "zh": "右侧固定卡扣断裂，导致打开冰箱门时门架倾斜掉落。"
+      },
+      "parts": [
+        {
+          "partId": "door-liner-rail",
+          "label": {
+            "en": "Door Liner Rail",
+            "ms": "Rel Dinding Pintu",
+            "zh": "门内衬导轨"
+          },
+          "explodeVector": [0, 0, -0.9],
+          "jointType": "dovetail",
+          "color": "#64748b"
+        },
+        {
+          "partId": "acrylic-bottle-tray",
+          "label": {
+            "en": "Acrylic Bottle Tray",
+            "ms": "Rak Botol Akrilik",
+            "zh": "亚克力瓶架"
+          },
+          "explodeVector": [0, 0.95, 0.35],
+          "jointType": "dovetail",
+          "color": "#38bdf8"
+        },
+        {
+          "partId": "left-support-clip",
+          "label": {
+            "en": "Left Support Clip",
+            "ms": "Klip Sokongan Kiri",
+            "zh": "左侧支撑卡扣"
+          },
+          "explodeVector": [-0.85, -0.1, 0.2],
+          "jointType": "dovetail",
+          "color": "#94a3b8"
+        },
+        {
+          "partId": "right-locking-bracket",
+          "label": {
+            "en": "Right Locking Bracket (Broken Target)",
+            "ms": "Kurungan Kunci Kanan (Bahagian Rosak)",
+            "zh": "右侧锁扣支架（损坏部件）"
+          },
+          "explodeVector": [0.95, -0.1, 0.25],
+          "jointType": "dovetail",
+          "isBrokenTarget": true,
+          "stlUrl": "/cache/repairs/panasonic-fridge-shelf-clip/right-locking-bracket.stl",
+          "color": "#f97316"
+        },
+        {
+          "partId": "retaining-pin",
+          "label": {
+            "en": "Vertical Retaining Pin",
+            "ms": "Pin Penahan Menegak",
+            "zh": "垂直固定销"
+          },
+          "explodeVector": [0.95, 0.75, 0.4],
+          "jointType": "pin",
+          "color": "#eab308"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "targetPartId": "acrylic-bottle-tray",
+          "actionIcon": "pull",
+          "recommendedExplodePct": 0.35,
+          "instruction": {
+            "en": "Lift the clear acrylic bottle tray straight up 15mm to unhook it from the door liner slots.",
+            "ms": "Angkat rak botol akrilik lurus ke atas 15mm untuk melepaskannya daripada slot rel pintu.",
+            "zh": "将透明亚克力瓶架垂直向上抬起15毫米，使其脱离门内衬槽口。"
+          }
+        },
+        {
+          "stepNumber": 2,
+          "targetPartId": "retaining-pin",
+          "actionIcon": "unscrew",
+          "recommendedExplodePct": 0.68,
+          "instruction": {
+            "en": "Pull the vertical retaining pin upward out of the cracked right bracket channel.",
+            "ms": "Tarik pin penahan menegak ke atas keluar daripada saluran kurungan kanan yang retak.",
+            "zh": "将垂直固定销向上拔出破裂的右侧支架孔道。"
+          }
+        },
+        {
+          "stepNumber": 3,
+          "targetPartId": "right-locking-bracket",
+          "actionIcon": "print-part",
+          "recommendedExplodePct": 1.0,
+          "instruction": {
+            "en": "Download & 3D print the replacement Right Locking Bracket in PETG/PLA (20% gyroid infill), then slide it onto the right dovetail rail.",
+            "ms": "Muat turun & cetak 3D Kurungan Kunci Kanan gantian (PETG/PLA, 20% infill), kemudian luncurkan ke rel dovetail kanan.",
+            "zh": "下载并3D打印替换用右侧锁扣支架（PETG/PLA，20%填充），滑入右侧燕尾导轨。"
+          },
+          "warningBadge": {
+            "en": "Orientation Alert: Keep the 45° dovetail rib facing INWARD toward the tray before snapping.",
+            "ms": "Amaran Arah: Pastikan tulang dovetail 45° menghadap KE DALAM sebelum menolak masuk.",
+            "zh": "方向警示：卡入前确保45°燕尾筋朝向瓶架内侧。"
+          }
+        },
+        {
+          "stepNumber": 4,
+          "targetPartId": "door-liner-rail",
+          "actionIcon": "snap-in",
+          "recommendedExplodePct": 0.0,
+          "instruction": {
+            "en": "Re-insert the retaining pin and lower the acrylic tray onto both clips until you hear a firm click.",
+            "ms": "Masukkan semula pin penahan dan turunkan rak akrilik pada kedua-dua klip sehingga berbunyi klik.",
+            "zh": "重新插入固定销，将亚克力瓶架下压至两侧卡扣发出清脆卡合声。"
+          }
+        }
+      ],
+      "printableFix": {
+        "partId": "right-locking-bracket",
+        "partName": "Right Locking Bracket (Dovetail Clip)",
+        "stlUrl": "/cache/repairs/panasonic-fridge-shelf-clip/right-locking-bracket.stl",
+        "material": "PETG / PLA+",
+        "filamentGrams": 6.4,
+        "estimatedCostMyr": 1.6,
+        "oemReplacementMyr": 145.0,
+        "printMinutes": 18
+      }
+    },
+    {
+      "id": "khind-fan-neck-joint",
+      "applianceName": "Khind SF1682 16\" Stand Fan Neck",
+      "category": "Home Cooling",
+      "errorCode": "SF-TILT",
+      "keywords": [
+        "fan",
+        "kipas",
+        "khind",
+        "neck",
+        "tilt",
+        "stand fan",
+        "ratchet",
+        "knuckle",
+        "sf1682",
+        "sf-tilt"
+      ],
+      "cachedMode": true,
+      "splitGlbUrl": "/cache/repairs/khind-fan-neck-joint/assembly.glb",
+      "summary": {
+        "en": "Worn tilt ratchet teeth prevent the fan head from staying angled upward, making it droop forward.",
+        "ms": "Gigi ratchet leher kipas haus menyebabkan kepala kipas jatuh ke bawah dan tidak boleh dikunci.",
+        "zh": "风扇颈部棘轮齿磨损导致机头无法保持仰角而向前下垂。"
+      },
+      "parts": [
+        {
+          "partId": "motor-housing-yoke",
+          "label": {
+            "en": "Motor Housing Yoke",
+            "ms": "Pemegang Motor Atas",
+            "zh": "电机外壳支架"
+          },
+          "explodeVector": [0, 0.95, 0],
+          "jointType": "pin",
+          "color": "#475569"
+        },
+        {
+          "partId": "tilt-ratchet-knuckle",
+          "label": {
+            "en": "Tilt Ratchet Knuckle (Broken Target)",
+            "ms": "Sendi Ratchet Condong (Bahagian Rosak)",
+            "zh": "俯仰棘轮关节（损坏部件）"
+          },
+          "explodeVector": [0, 0.1, 0.85],
+          "jointType": "pin",
+          "isBrokenTarget": true,
+          "stlUrl": "/cache/repairs/khind-fan-neck-joint/tilt-ratchet-knuckle.stl",
+          "color": "#f97316"
+        },
+        {
+          "partId": "m6-pivot-bolt",
+          "label": {
+            "en": "M6 Pivot Bolt",
+            "ms": "Bolt Paksi M6",
+            "zh": "M6 枢轴螺栓"
+          },
+          "explodeVector": [-1.0, 0.1, 0],
+          "jointType": "screw",
+          "color": "#cbd5e1"
+        },
+        {
+          "partId": "tension-knob",
+          "label": {
+            "en": "Tilt Tightening Knob",
+            "ms": "Tombol Pengetat Condong",
+            "zh": "俯仰锁紧旋钮"
+          },
+          "explodeVector": [1.0, 0.1, 0],
+          "jointType": "screw",
+          "color": "#0ea5e9"
+        },
+        {
+          "partId": "stand-column-collar",
+          "label": {
+            "en": "Stand Column Collar",
+            "ms": "Kolar Tiang Kipas",
+            "zh": "立柱套筒"
+          },
+          "explodeVector": [0, -0.9, 0],
+          "jointType": "pin",
+          "color": "#64748b"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "targetPartId": "tension-knob",
+          "actionIcon": "unscrew",
+          "recommendedExplodePct": 0.35,
+          "instruction": {
+            "en": "Unplug the fan, then unscrew the side tilt tightening knob counter-clockwise completely.",
+            "ms": "Cabut palam kipas, kemudian pusing tombol pengetat melawan arah jam sehingga tertanggal.",
+            "zh": "拔掉电源插头，逆时针完全旋下侧面俯仰锁紧旋钮。"
+          }
+        },
+        {
+          "stepNumber": 2,
+          "targetPartId": "m6-pivot-bolt",
+          "actionIcon": "pull",
+          "recommendedExplodePct": 0.7,
+          "instruction": {
+            "en": "Slide the M6 pivot bolt out from the left side while supporting the motor yoke.",
+            "ms": "Luncurkan bolt paksi M6 keluar dari sebelah kiri sambil memegang pemegang motor.",
+            "zh": "扶住电机支架，从左侧抽出 M6 枢轴螺栓。"
+          }
+        },
+        {
+          "stepNumber": 3,
+          "targetPartId": "tilt-ratchet-knuckle",
+          "actionIcon": "print-part",
+          "recommendedExplodePct": 1.0,
+          "instruction": {
+            "en": "Print the reinforced Tilt Ratchet Knuckle (4 walls, 40% infill) and seat it into the stand column collar.",
+            "ms": "Cetak Sendi Ratchet Condong bertetulang (4 dinding, 40% infill) dan pasangkan pada kolar tiang.",
+            "zh": "打印加强型俯仰棘轮关节（4层壁厚，40%填充）并装入立柱套筒。"
+          },
+          "warningBadge": {
+            "en": "Orientation Alert: Ratchet teeth must mesh with the FRONT motor yoke lug, not the rear cable slot.",
+            "ms": "Amaran Arah: Gigi ratchet mesti menghadap pemegang motor DEPAN, bukan slot kabel belakang.",
+            "zh": "方向警示：棘轮齿必须与前侧电机卡耳啮合，而非后方走线槽。"
+          }
+        },
+        {
+          "stepNumber": 4,
+          "targetPartId": "motor-housing-yoke",
+          "actionIcon": "snap-in",
+          "recommendedExplodePct": 0.0,
+          "instruction": {
+            "en": "Re-thread the M6 pivot bolt through both knuckles and tighten the side knob firmly.",
+            "ms": "Masukkan semula bolt paksi M6 melalui kedua-dua sendi dan ketatkan tombol sisi dengan kemas.",
+            "zh": "将 M6 枢轴螺栓重新穿过关节并拧紧侧面旋钮。"
+          }
+        }
+      ],
+      "printableFix": {
+        "partId": "tilt-ratchet-knuckle",
+        "partName": "Reinforced Tilt Ratchet Knuckle",
+        "stlUrl": "/cache/repairs/khind-fan-neck-joint/tilt-ratchet-knuckle.stl",
+        "material": "PETG (40% infill)",
+        "filamentGrams": 11.2,
+        "estimatedCostMyr": 2.4,
+        "oemReplacementMyr": 129.0,
+        "printMinutes": 29
+      }
+    },
+    {
+      "id": "ikea-lack-cam-bracket",
+      "applianceName": "IKEA Flat-Pack Shelf Corner Joint",
+      "category": "Flat-Pack Furniture",
+      "errorCode": "LACK-CAM",
+      "keywords": [
+        "ikea",
+        "lack",
+        "billy",
+        "furniture",
+        "chair",
+        "shelf",
+        "cam",
+        "screw",
+        "dowel",
+        "perabot",
+        "lack-cam"
+      ],
+      "cachedMode": true,
+      "splitGlbUrl": "/cache/repairs/ikea-lack-cam-bracket/assembly.glb",
+      "summary": {
+        "en": "Over-tightened cam lock tears soft particleboard corners; a snap-fit corner L-brace restores full load rigidity.",
+        "ms": "Kunci cam yang terlalu ketat merosakkan papan serpai; kurungan L sudut 3D mengembalikan kekuatan asal.",
+        "zh": "偏心锁拧得过紧撕裂刨花板拐角；卡扣式L形角码可恢复承重刚性。"
+      },
+      "parts": [
+        {
+          "partId": "top-shelf-panel",
+          "label": {
+            "en": "Top Shelf Panel",
+            "ms": "Panel Rak Atas",
+            "zh": "顶部层板"
+          },
+          "explodeVector": [0, 0.9, 0],
+          "jointType": "pin",
+          "color": "#d6b88d"
+        },
+        {
+          "partId": "side-upright-panel",
+          "label": {
+            "en": "Side Upright Panel",
+            "ms": "Panel Tegak Sisi",
+            "zh": "侧立板"
+          },
+          "explodeVector": [-0.85, -0.2, 0],
+          "jointType": "pin",
+          "color": "#c4a373"
+        },
+        {
+          "partId": "wood-dowel-pins",
+          "label": {
+            "en": "Alignment Dowel Pins (x2)",
+            "ms": "Pin Kayu Penjajaran (x2)",
+            "zh": "木定位销（x2）"
+          },
+          "explodeVector": [-0.45, 0.45, 0.2],
+          "jointType": "pin",
+          "color": "#a16207"
+        },
+        {
+          "partId": "cam-lock-wheel",
+          "label": {
+            "en": "Metal Cam-Lock Wheel",
+            "ms": "Roda Kunci Cam Logam",
+            "zh": "金属偏心锁轮"
+          },
+          "explodeVector": [0.15, 0.2, 0.95],
+          "jointType": "screw",
+          "color": "#94a3b8"
+        },
+        {
+          "partId": "corner-l-brace",
+          "label": {
+            "en": "Reinforced Corner L-Brace (Printable Fix)",
+            "ms": "Kurungan L Sudut Tetulang (Cetak 3D)",
+            "zh": "加强型L形角码（3D打印修复）"
+          },
+          "explodeVector": [0.75, -0.55, 0.65],
+          "jointType": "dovetail",
+          "isBrokenTarget": true,
+          "stlUrl": "/cache/repairs/ikea-lack-cam-bracket/corner-l-brace.stl",
+          "color": "#f97316"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "targetPartId": "cam-lock-wheel",
+          "actionIcon": "align",
+          "recommendedExplodePct": 0.4,
+          "instruction": {
+            "en": "Rotate the metal cam-lock wheel until its stamped arrow points directly toward the outer panel edge.",
+            "ms": "Pusing roda kunci cam logam sehingga anak panahnya menghala tepat ke tepi panel luar.",
+            "zh": "旋转金属偏心锁轮，使其箭头正对板材外边缘。"
+          },
+          "warningBadge": {
+            "en": "Orientation Alert: If the cam arrow faces inward, the bolt head will never seat and will strip the wood!",
+            "ms": "Amaran Arah: Jika anak panah menghala ke dalam, kepala bolt tidak akan masuk dan kayu akan rosak!",
+            "zh": "方向警示：若箭头朝内，螺杆无法卡入且会损坏板材！"
+          }
+        },
+        {
+          "stepNumber": 2,
+          "targetPartId": "wood-dowel-pins",
+          "actionIcon": "align",
+          "recommendedExplodePct": 0.72,
+          "instruction": {
+            "en": "Seat both wooden alignment dowels halfway into the side upright panel before lowering the top panel.",
+            "ms": "Masukkan kedua-dua pin kayu separuh ke dalam panel sisi sebelum menurunkan panel atas.",
+            "zh": "先将两根木销装入侧板一半深度，再对齐盖上顶板。"
+          }
+        },
+        {
+          "stepNumber": 3,
+          "targetPartId": "corner-l-brace",
+          "actionIcon": "print-part",
+          "recommendedExplodePct": 1.0,
+          "instruction": {
+            "en": "Download & 3D print the Reinforced Corner L-Brace to bridge the stripped particleboard corner cleanly.",
+            "ms": "Muat turun & cetak 3D Kurungan L Sudut untuk menyokong semula sudut papan serpai yang haus.",
+            "zh": "下载并3D打印加强型L形角码，稳固修复滑丝的板角。"
+          }
+        },
+        {
+          "stepNumber": 4,
+          "targetPartId": "top-shelf-panel",
+          "actionIcon": "snap-in",
+          "recommendedExplodePct": 0.0,
+          "instruction": {
+            "en": "Press panels flush, turn cam wheel 180° clockwise to lock, and fasten the L-brace into the inner corner.",
+            "ms": "Rapatkan panel, pusing kunci cam 180° ikut arah jam, dan pasang kurungan L di sudut dalam.",
+            "zh": "压平两块板材，顺时针旋转偏心锁180°锁紧，并在内角固定L形角码。"
+          }
+        }
+      ],
+      "printableFix": {
+        "partId": "corner-l-brace",
+        "partName": "Reinforced Corner L-Brace (Gusseted)",
+        "stlUrl": "/cache/repairs/ikea-lack-cam-bracket/corner-l-brace.stl",
+        "material": "PLA+ / PETG",
+        "filamentGrams": 8.5,
+        "estimatedCostMyr": 1.9,
+        "oemReplacementMyr": 89.0,
+        "printMinutes": 24
+      }
+    }
+  ]
+}
