@@ -13,10 +13,16 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
+
+REPO_ROOT = str(Path(__file__).resolve().parents[1])
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 from backend.hi3d_client import Hi3DClient
 from backend.repair_analyzer import analyze_repair_input, load_manifest
@@ -149,13 +155,13 @@ class Pasang3DRequestHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Unknown route: {path}"})
 
 
-def create_server(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
+def create_server(host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
     return ThreadingHTTPServer((host, port), Pasang3DRequestHandler)
 
 
 def main() -> None:
     host = os.getenv("PASANG3D_BACKEND_HOST", "127.0.0.1")
-    port = int(os.getenv("PASANG3D_BACKEND_PORT", "8000"))
+    port = int(os.getenv("PASANG3D_BACKEND_PORT", "8765"))
     server = create_server(host, port)
     print(f"Pasang3D backend listening on http://{host}:{port}")
     try:

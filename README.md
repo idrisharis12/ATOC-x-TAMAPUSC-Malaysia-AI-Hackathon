@@ -69,7 +69,7 @@ See [docs/HANDBOOK_REVAMP_MULTI_PROJECT.md](docs/HANDBOOK_REVAMP_MULTI_PROJECT.m
 # 1. Copy environment template (optional: works offline in Instant Verified Cache mode without keys)
 cp .env.example .env
 
-# 2. Start zero-dependency Python backend (port 8000 — Nabihah #17 workspace: backend/)
+# 2. Start zero-dependency Python backend (port 8765 — Nabihah #17 workspace: backend/)
 python3 backend/server.py
 
 # 3. In a second terminal, start the React + Three.js 3D Exploded-View app (port 5173)

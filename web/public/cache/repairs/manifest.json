@@ -20,7 +20,7 @@
         "e-clip"
       ],
       "cachedMode": true,
-      "splitGlbUrl": "/cache/repairs/panasonic-fridge-shelf-clip/assembly.glb",
+      "splitGlbUrl": "",
       "summary": {
         "en": "Snapped right-side retainer lug causes the bottle tray to tilt and fall whenever the fridge door opens.",
         "ms": "Klip penahan sebelah kanan patah menyebabkan rak botol senget dan jatuh bila pintu peti sejuk dibuka.",
@@ -165,7 +165,7 @@
         "sf-tilt"
       ],
       "cachedMode": true,
-      "splitGlbUrl": "/cache/repairs/khind-fan-neck-joint/assembly.glb",
+      "splitGlbUrl": "",
       "summary": {
         "en": "Worn tilt ratchet teeth prevent the fan head from staying angled upward, making it droop forward.",
         "ms": "Gigi ratchet leher kipas haus menyebabkan kepala kipas jatuh ke bawah dan tidak boleh dikunci.",
@@ -311,7 +311,7 @@
         "lack-cam"
       ],
       "cachedMode": true,
-      "splitGlbUrl": "/cache/repairs/ikea-lack-cam-bracket/assembly.glb",
+      "splitGlbUrl": "",
       "summary": {
         "en": "Over-tightened cam lock tears soft particleboard corners; a snap-fit corner L-brace restores full load rigidity.",
         "ms": "Kunci cam yang terlalu ketat merosakkan papan serpai; kurungan L sudut 3D mengembalikan kekuatan asal.",
