@@ -1,5 +1,6 @@
 import json
 import os
+import tempfile
 import threading
 import unittest
 import urllib.error
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from backend.hi3d_client import Hi3DClient, encode_multipart_form, sanitize_segment, validate_remote_url
 from backend.repair_analyzer import analyze_repair_input, load_manifest
-from backend.server import create_server
+from backend.server import create_server, load_dotenv
 
 
 class TestPasang3DManifestAndAnalyzer(unittest.TestCase):
@@ -104,6 +105,21 @@ class TestPasang3DHttpServer(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(analyzed["session"]["id"], "khind-fan-neck-joint")
         self.assertGreaterEqual(analyzed["latencyMs"], 0)
+
+    def test_load_dotenv_sets_missing_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            env_file = Path(tmpdir) / ".env"
+            env_file.write_text('# comment\nTEST_PASANG3D_A="alpha"\nTEST_PASANG3D_B=beta\n', encoding="utf-8")
+            os.environ["TEST_PASANG3D_B"] = "keep-existing"
+            os.environ.pop("TEST_PASANG3D_A", None)
+            try:
+                count = load_dotenv(env_file)
+                self.assertEqual(count, 1)
+                self.assertEqual(os.environ.get("TEST_PASANG3D_A"), "alpha")
+                self.assertEqual(os.environ.get("TEST_PASANG3D_B"), "keep-existing")
+            finally:
+                os.environ.pop("TEST_PASANG3D_A", None)
+                os.environ.pop("TEST_PASANG3D_B", None)
 
 
 if __name__ == "__main__":

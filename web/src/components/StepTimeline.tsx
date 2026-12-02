@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, ArrowUpRight, CheckCircle2, Printer, RotateCw, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight, Printer, RotateCw, Wrench } from "lucide-react";
 import type { ActionIconType, LanguageCode, RepairStep } from "../types/repair";
 
 interface StepTimelineProps {
@@ -33,11 +33,31 @@ export const StepTimeline: React.FC<StepTimelineProps> = ({
 }) => {
   return (
     <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-white">Zero-Language-Barrier Repair Steps</h2>
-        <span className="text-[11px] text-slate-400">
-          Step {activeStepIndex + 1} / {steps.length}
-        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={activeStepIndex <= 0}
+            onClick={() => onSelectStep(Math.max(0, activeStepIndex - 1))}
+            aria-label="Previous step"
+            className="rounded-md bg-slate-800 p-1 text-slate-300 transition hover:bg-slate-700 disabled:opacity-40"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+          <span className="min-w-[54px] text-center font-mono text-[11px] text-slate-300">
+            {activeStepIndex + 1} / {steps.length}
+          </span>
+          <button
+            type="button"
+            disabled={activeStepIndex >= steps.length - 1}
+            onClick={() => onSelectStep(Math.min(steps.length - 1, activeStepIndex + 1))}
+            aria-label="Next step"
+            className="rounded-md bg-slate-800 p-1 text-slate-300 transition hover:bg-slate-700 disabled:opacity-40"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
 
       <div className="space-y-2.5">

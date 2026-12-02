@@ -75,10 +75,12 @@ export default function App() {
     query,
     errorCode,
     imageName,
+    imageBase64,
   }: {
     query: string;
     errorCode: string;
     imageName: string;
+    imageBase64?: string;
   }) => {
     setIsAnalyzing(true);
     const t0 = performance.now();
@@ -87,7 +89,7 @@ export default function App() {
         const res = await fetch("/api/analyze-repair", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, errorCode, imageName, liveApi: true }),
+          body: JSON.stringify({ query, errorCode, imageName, imageBase64, liveApi: true }),
         });
         if (res.ok) {
           const data: AnalyzeRepairResponse = await res.json();

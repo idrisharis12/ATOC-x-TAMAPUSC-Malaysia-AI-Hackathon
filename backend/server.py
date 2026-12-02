@@ -28,6 +28,25 @@ from backend.hi3d_client import Hi3DClient
 from backend.repair_analyzer import analyze_repair_input, load_manifest
 
 
+def load_dotenv(env_path: Path | None = None) -> int:
+    """Load KEY=VALUE pairs from .env into os.environ without overwriting existing vars."""
+    target = env_path or (Path(REPO_ROOT) / ".env")
+    if not target.is_file():
+        return 0
+    loaded = 0
+    for raw_line in target.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = val
+            loaded += 1
+    return loaded
+
+
 class Pasang3DRequestHandler(BaseHTTPRequestHandler):
     server_version = "Pasang3D/1.0"
 
@@ -160,6 +179,7 @@ def create_server(host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPSer
 
 
 def main() -> None:
+    load_dotenv()
     host = os.getenv("PASANG3D_BACKEND_HOST", "127.0.0.1")
     port = int(os.getenv("PASANG3D_BACKEND_PORT", "8765"))
     server = create_server(host, port)

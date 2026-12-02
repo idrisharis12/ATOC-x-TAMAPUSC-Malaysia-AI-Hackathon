@@ -1,12 +1,17 @@
 import React, { useState } from "react";
-import { Camera, Search, Sparkles } from "lucide-react";
+import { Camera, Search, Sparkles, X } from "lucide-react";
 import type { RepairSession } from "../types/repair";
 
 interface RepairScannerProps {
   sessions: RepairSession[];
   activeSessionId: string;
   onSelectSession: (session: RepairSession) => void;
-  onAnalyze: (payload: { query: string; errorCode: string; imageName: string }) => Promise<void>;
+  onAnalyze: (payload: {
+    query: string;
+    errorCode: string;
+    imageName: string;
+    imageBase64?: string;
+  }) => Promise<void>;
   isAnalyzing: boolean;
   lastTelemetry: string | null;
 }
@@ -22,10 +27,29 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
   const [query, setQuery] = useState("");
   const [errorCode, setErrorCode] = useState("");
   const [imageName, setImageName] = useState("");
+  const [imageBase64, setImageBase64] = useState<string | undefined>(undefined);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImageName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setImageBase64(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleClearImage = () => {
+    setImageName("");
+    setImageBase64(undefined);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onAnalyze({ query, errorCode, imageName });
+    await onAnalyze({ query, errorCode, imageName, imageBase64 });
   };
 
   return (
@@ -60,16 +84,32 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
           />
         </div>
 
+        {imageBase64 && (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-950/90 p-2">
+            <div className="flex items-center gap-2 overflow-hidden">
+              <img
+                src={imageBase64}
+                alt="Uploaded broken part preview"
+                className="h-10 w-10 shrink-0 rounded object-cover ring-1 ring-slate-700"
+              />
+              <span className="truncate font-mono text-[11px] text-slate-300">{imageName}</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleClearImage}
+              aria-label="Remove uploaded photo"
+              className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-300 hover:border-orange-500">
             <Camera className="h-3.5 w-3.5 text-orange-400" />
             <span>{imageName || "Upload broken part photo"}</span>
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => setImageName(e.target.files?.[0]?.name || "")}
-            />
+            <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
           </label>
 
           <button
