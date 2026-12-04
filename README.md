@@ -16,6 +16,7 @@ Team workspace, AI MVP codebase, ideation docs, and collaborator task tracker fo
 
 - **Scale & Logistics:** Target 200 participants · 3–5 per team · Drinking water provided on site *(meals, transport, and API tokens are self-arranged)*
 - **Official Handbook:** [docs/PARTICIPANT_HANDBOOK.md](docs/PARTICIPANT_HANDBOOK.md) · [Raw PDF](docs/reference/ATOX-TAMAPUSC-Participant-Handbook.pdf) · [Main Agenda Doc](https://docs.google.com/document/d/1gdzHdx1LuvddelqEd7FVu29qkW9z7x24krnm5eU38zw)
+- **Briefing & Venue Docs:** [Online Briefing Slides (PDF)](docs/reference/Online%20Briefing.pdf) · [APU Campus Logistics (PDF)](docs/reference/APU%20Logistics.pdf) · [Online Briefing Recording (MP4)](docs/reference/ATOX%20x%20WATCHA%20x%20TAMAPUSC%20AI%20Hackathon%20Build%20for%20Malaysia-20261204_130430-Meeting%20Recording.mp4)
 
 ## Quick Official Links & Submission Portals
 
