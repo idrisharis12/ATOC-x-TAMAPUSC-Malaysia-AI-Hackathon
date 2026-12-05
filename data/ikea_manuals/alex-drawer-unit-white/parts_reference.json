@@ -4,8 +4,7 @@
     "articleNumber": "2242840-5",
     "pdf": "ikea_manuals/alex-drawer-unit-white/alex-drawer-unit-white.pdf",
     "pdfPages": 24,
-    "extraction": "pdftotext text layer (poppler); no OCR",
-    "retrieved": "2026-12-05"
+    "extraction": "pdftotext text layer (poppler); no OCR"
   },
   "hardware": [
     {
@@ -325,6 +324,7 @@
       "articleFooter": null
     }
   ],
+  "retrieved": "2026-12-05",
   "notes": [
     "Quantities pair positionally with part numbers on the hardware page; verify against pages/<product>-<NN>.png renders.",
     "stepMarks are numerals detected in page text — IKEA numbering restarts per drawer/module, so use rendered pages as ground truth.",

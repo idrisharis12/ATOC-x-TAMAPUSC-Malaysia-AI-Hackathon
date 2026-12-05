@@ -33,6 +33,7 @@ import tempfile
 
 from backend.asset_cache import AssetCache, sanitize_segment
 from backend.hi3d_client import Hi3DError
+from backend.manual_scanner import scan_manual_pages
 from backend.pipeline import JOBS, hi3d_mode, make_client, start_generate_job, start_split_job
 from backend.repair_analyzer import analyze_repair_input, load_manifest
 from scripts.extract_ikea_manual import extract_manual_reference
@@ -210,6 +211,32 @@ class Pasang3DRequestHandler(BaseHTTPRequestHandler):
             except RuntimeError as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc), "code": "extraction_failed"})
                 return
+            self._send_json(HTTPStatus.OK, result)
+            return
+
+        if path == "/api/manual/scan":
+            # Flow 1 (photo path): photographs of a paper manual -> 3D manual session
+            pages = body.get("pages")
+            if not isinstance(pages, list) or not all(isinstance(p, str) and p.startswith("data:image/") for p in pages):
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "pages must be a list of data:image/... URLs", "code": "bad_request"},
+                )
+                return
+            if len(pages) > 12:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "at most 12 pages per scan", "code": "bad_request"})
+                return
+            try:
+                result = scan_manual_pages(
+                    pages,
+                    hint=str(body.get("hint", ""))[:80],
+                    lang=str(body.get("lang", "en")),
+                )
+            except Exception as exc:  # vision API outage -> degrade, don't crash the demo
+                fallback = scan_manual_pages([], hint=str(body.get("hint", "")))
+                fallback["matchedBy"] = "error-fallback-mock"
+                fallback["warnings"] = [f"vision API failed: {exc}"]
+                result = fallback
             self._send_json(HTTPStatus.OK, result)
             return
 

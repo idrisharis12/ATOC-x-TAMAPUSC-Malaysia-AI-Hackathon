@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Eye, EyeOff, Focus, Layers, RefreshCw, RotateCcw, X } from "lucide-react";
 import type { LanguageCode, RepairSession } from "../types/repair";
 import { computeAutoExplosionVector, computePartOffset } from "../lib/explosionMath";
-import { buildProceduralAssembly } from "../lib/proceduralAssemblies";
+import { buildAssemblyForSession } from "../lib/proceduralAssemblies";
 import { exportObjectToBinarySTL, triggerBinaryDownload } from "../lib/stlExport";
 import { UI_COPY } from "../lib/i18n";
 
@@ -21,6 +21,7 @@ interface ExplodedViewerProps {
   onSelectPart: (partId: string) => void;
   onRegisterStlExporter: (fn: (partId: string, filename: string) => boolean) => void;
   onRegisterCanvasGetter?: (getCanvas: () => HTMLCanvasElement | null) => void;
+  simpleMode?: boolean;
 }
 
 interface PartEntry {
@@ -51,6 +52,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   onSelectPart,
   onRegisterStlExporter,
   onRegisterCanvasGetter,
+  simpleMode = false,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -230,7 +232,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     };
 
     let cancelled = false;
-    const procedural = buildProceduralAssembly(session.id);
+    const procedural = buildAssemblyForSession(session as Parameters<typeof buildAssemblyForSession>[0]);
     registerAssembly(procedural);
     setAssetSource("procedural");
 
@@ -423,7 +425,8 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
 
   return (
     <div className="relative flex h-full min-h-[460px] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
-      {/* Top Viewer Toolbar */}
+      {/* Top Viewer Toolbar (hidden in simpleMode: elderly-friendly UI) */}
+      {!simpleMode && (
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/80 px-3.5 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center rounded-full bg-orange-500/15 px-2.5 py-0.5 font-medium text-orange-300 ring-1 ring-orange-500/30">
@@ -513,12 +516,14 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           </button>
         </div>
       </div>
+      )}
 
       {/* 3D Canvas + Floating Camera Presets & Anatomi-360-Inspired Layer Drawer */}
       <div className="relative flex-1">
         <div ref={mountRef} className="h-full min-h-[340px] w-full cursor-grab active:cursor-grabbing" />
 
-        {/* Camera Angle Pill Bar (Front / Back / Side / Top / Iso) */}
+        {/* Camera Angle Pill Bar — hidden in simpleMode */}
+        {!simpleMode && (
         <div className="pointer-events-auto absolute left-3 top-3 flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-950/80 p-1 backdrop-blur">
           {(["iso", "front", "back", "side", "top"] as CameraPreset[]).map((preset) => (
             <button
@@ -535,6 +540,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
             </button>
           ))}
         </div>
+        )}
 
         {/* Anatomi-360-Inspired Parts & Layers Overlay Drawer */}
         {showLayersDrawer && (
@@ -620,7 +626,8 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
         )}
       </div>
 
-      {/* Bottom Exploded-View Slider & Part Chips */}
+      {/* Bottom Exploded-View Slider & Part Chips — hidden in simpleMode (auto-animated instead) */}
+      {!simpleMode && (
       <div className="border-t border-slate-800 bg-slate-900/90 px-4 py-3">
         <div className="mb-1.5 flex items-center justify-between text-xs">
           <span className="font-semibold uppercase tracking-wide text-slate-300">
@@ -662,6 +669,18 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           })}
         </div>
       </div>
+      )}
+
+      {/* simpleMode: big friendly floating label for the current part */}
+      {simpleMode && activePart && (
+        <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-slate-950/85 px-4 py-2 text-sm font-bold text-white shadow-lg backdrop-blur">
+          <span
+            className="mr-2 inline-block h-3 w-3 rounded-full ring-2 ring-white/40 align-middle"
+            style={{ backgroundColor: activePart.color || "#f97316" }}
+          />
+          {activePart.label[language]}
+        </div>
+      )}
     </div>
   );
 };

@@ -21,6 +21,28 @@ export interface UiCopy {
   recordingBadge: string;
   videoExported: string;
   videoUnsupported: string;
+  scanPagesLabel: string;
+  scanPagesHint: string;
+  scanPagesCta: string;
+  scanPagesClear: string;
+  scanAnalyzing: string;
+  qrScanHint: string;
+  welcomeManualBtn: string;
+  welcomeManualSub: string;
+  welcomeRepairBtn: string;
+  welcomeRepairSub: string;
+  cameraDeniedHint: string;
+  cameraStartingHint: string;
+  cameraTurnOff: string;
+  cameraTurnOn: string;
+  appTitle: string;
+  bigNextStep: string;
+  bigPrevStep: string;
+  bigStepOf: string;
+  bigPlayGuide: string;
+  bigSaveVideo: string;
+  bigPrintPart: string;
+  bigSavings: string;
   apuTestStart: string;
   apuTestStop: string;
   liveBackend: string;
@@ -87,6 +109,28 @@ export interface UiCopy {
 
 export const UI_COPY: Record<LanguageCode, UiCopy> = {
   en: {
+    qrScanHint: "Point at a Baiki3D QR code to open a shared part",
+    welcomeManualBtn: "How do I BUILD it?",
+    welcomeManualSub: "Scan the paper manual → watch it build in 3D",
+    welcomeRepairBtn: "Something is BROKEN",
+    welcomeRepairSub: "Scan the broken part → print the fix",
+    cameraDeniedHint: "Camera blocked. You can still use both buttons below.",
+    cameraStartingHint: "Starting camera…",
+    cameraTurnOff: "Turn camera off",
+    cameraTurnOn: "Turn camera on",
+    appTitle: "Baiki3D · Fix it in 3D",
+    bigNextStep: "Next",
+    bigPrevStep: "Back",
+    bigStepOf: "Step {n} of {total}",
+    bigPlayGuide: "Watch it build",
+    bigSaveVideo: "Save video",
+    bigPrintPart: "Print this part",
+    bigSavings: "Save {amount}",
+    scanPagesLabel: "Or scan the paper manual with your camera",
+    scanPagesHint: "Photograph the manual pages (max 12); AI reads parts, hardware and steps, then builds the 3D guide.",
+    scanPagesCta: "Scan → Build 3D Guide",
+    scanPagesClear: "Clear pages",
+    scanAnalyzing: "Reading manual pages…",
     manualFlowTab: "Manual → 3D Video",
     repairFlowTab: "Scan → Print Part",
     uploadManualLabel: "Upload Assembly Manual (PDF)",
@@ -177,6 +221,28 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     },
   },
   ms: {
+    qrScanHint: "Halakan ke kod QR Baiki3D untuk membuka bahagian yang dikongsi",
+    welcomeManualBtn: "Macam mana NAK PASANG?",
+    welcomeManualSub: "Imbas manual kertas → tengok pasang dalam 3D",
+    welcomeRepairBtn: "Ada barang ROSAK",
+    welcomeRepairSub: "Imbas bahagian rosak → cetak ganti",
+    cameraDeniedHint: "Kamera disekat. Anda masih boleh gunakan butang di bawah.",
+    cameraStartingHint: "Memulakan kamera…",
+    cameraTurnOff: "Matikan kamera",
+    cameraTurnOn: "Hidupkan kamera",
+    appTitle: "Baiki3D · Baiki dalam 3D",
+    bigNextStep: "Seterusnya",
+    bigPrevStep: "Kembali",
+    bigStepOf: "Langkah {n} daripada {total}",
+    bigPlayGuide: "Tengok cara pasang",
+    bigSaveVideo: "Simpan video",
+    bigPrintPart: "Cetak bahagian ini",
+    bigSavings: "Jimat {amount}",
+    scanPagesLabel: "Atau imbas manual kertas dengan kamera",
+    scanPagesHint: "Ambil gambar halaman manual (maks 12); AI baca bahagian, perkakasan dan langkah, lalu bina panduan 3D.",
+    scanPagesCta: "Imbas → Bina Panduan 3D",
+    scanPagesClear: "Kosongkan halaman",
+    scanAnalyzing: "Membaca halaman manual…",
     manualFlowTab: "Manual → Video 3D",
     repairFlowTab: "Imbas → Cetak Bahagian",
     uploadManualLabel: "Muat Naik Manual Pemasangan (PDF)",
@@ -267,6 +333,28 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     },
   },
   zh: {
+    qrScanHint: "对准 Baiki3D 二维码即可打开共享零件",
+    welcomeManualBtn: "怎么组装？",
+    welcomeManualSub: "扫描纸质说明书 → 观看 3D 组装",
+    welcomeRepairBtn: "东西坏了",
+    welcomeRepairSub: "扫描坏零件 → 打印替换",
+    cameraDeniedHint: "相机被拒绝。您仍可使用下方按钮。",
+    cameraStartingHint: "正在启动相机…",
+    cameraTurnOff: "关闭相机",
+    cameraTurnOn: "打开相机",
+    appTitle: "Baiki3D · 3D 修理",
+    bigNextStep: "下一步",
+    bigPrevStep: "上一步",
+    bigStepOf: "第 {n} 步，共 {total} 步",
+    bigPlayGuide: "观看组装",
+    bigSaveVideo: "保存视频",
+    bigPrintPart: "打印此零件",
+    bigSavings: "省 {amount}",
+    scanPagesLabel: "或用相机扫描纸质说明书",
+    scanPagesHint: "拍摄说明书页面（最多 12 页）；AI 读取零件、五金与步骤，然后生成 3D 指南。",
+    scanPagesCta: "扫描 → 生成 3D 指南",
+    scanPagesClear: "清除页面",
+    scanAnalyzing: "正在读取说明书页面…",
     manualFlowTab: "说明书 → 3D 视频",
     repairFlowTab: "扫描 → 打印零件",
     uploadManualLabel: "上传安装说明书 (PDF)",
