@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Zero-dependency HTTP REST server for Pasang3D backend (Python 3.10–3.15).
 
-Endpoints:
-- GET  /api/health
-- GET  /api/repairs
-- POST /api/analyze-repair
-- POST /api/hi3d/split
-- GET  /api/hi3d/task?task_id=<id>&kind=<image|split|depth>
+Endpoints (full contract with examples: docs/BACKEND_API.md):
+- GET  /api/health                      server status, Hi3D mode (live | mock | off), vision configured
+- GET  /api/repairs                     the 3 verified demo repairs from manifest.json
+- GET  /api/repairs/<id>/assets         files cached for a repair (from its assets.json)
+- POST /api/analyze-repair              photo / text / error code -> diagnosis + repair session
+- POST /api/hi3d/generate               start image-to-3D for a repair -> 202 + jobId
+- POST /api/hi3d/split                  start a model split (joints for character splits) -> 202 + jobId
+- GET  /api/jobs/<jobId>                poll a job; on success returns local /cache/... URLs
+- GET  /api/hi3d/task?task_id=&kind=    raw Hi3D status (debugging)
 """
 
 from __future__ import annotations
@@ -24,8 +27,28 @@ REPO_ROOT = str(Path(__file__).resolve().parents[1])
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-from backend.hi3d_client import Hi3DClient
+import base64
+import binascii
+
+from backend.asset_cache import AssetCache, sanitize_segment
+from backend.hi3d_client import Hi3DError
+from backend.pipeline import JOBS, hi3d_mode, make_client, start_generate_job, start_split_job
 from backend.repair_analyzer import analyze_repair_input, load_manifest
+
+
+def decode_base64_payload(value: Any, field: str) -> bytes:
+    """Accept raw base64 or a data: URL (data:image/png;base64,...) and return the bytes."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} is required")
+    text = value.split(",", 1)[1] if value.startswith("data:") else value
+    try:
+        return base64.b64decode(text, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError(f"{field} is not valid base64") from exc
+
+
+def known_repair_ids() -> set[str]:
+    return {s["id"] for s in load_manifest()}
 
 
 def load_dotenv(env_path: Path | None = None) -> int:
@@ -87,14 +110,15 @@ class Pasang3DRequestHandler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(parsed.query)
 
         if path == "/api/health":
-            client = Hi3DClient()
             sessions = load_manifest()
+            mode = hi3d_mode()
             self._send_json(
                 HTTPStatus.OK,
                 {
                     "status": "ok",
                     "service": "pasang3d-backend",
-                    "hi3dConfigured": client.is_configured,
+                    "hi3dConfigured": mode != "off",
+                    "hi3dMode": mode,
                     "visionConfigured": bool(os.getenv("VISION_API_KEY", "").strip()),
                     "cachedRepairs": len(sessions),
                 },
@@ -106,24 +130,41 @@ class Pasang3DRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, {"sessions": sessions})
             return
 
+        if path.startswith("/api/repairs/") and path.endswith("/assets"):
+            repair_id = path[len("/api/repairs/") : -len("/assets")]
+            if repair_id not in known_repair_ids():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Unknown repair: {repair_id}", "code": "unknown_repair"})
+                return
+            self._send_json(HTTPStatus.OK, {"repairId": repair_id, "assets": AssetCache().list_assets(repair_id)})
+            return
+
+        if path.startswith("/api/jobs/"):
+            job = JOBS.get(path[len("/api/jobs/") :])
+            if job is None:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Unknown jobId", "code": "unknown_job"})
+                return
+            self._send_json(HTTPStatus.OK, job)
+            return
+
         if path == "/api/hi3d/task":
             task_id = (qs.get("task_id") or [""])[0]
             kind = (qs.get("kind") or ["split"])[0]
             if not task_id:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": "task_id query parameter is required"})
                 return
-            client = Hi3DClient()
+            client = make_client()
             if not client.is_configured:
                 self._send_json(
                     HTTPStatus.SERVICE_UNAVAILABLE,
-                    {"error": "Hi3D API credentials not configured in .env; use Instant Verified Cache mode."},
+                    {"error": "Hi3D keys not set in .env; use cached assets.", "code": "hi3d_not_configured"},
                 )
                 return
             try:
-                result = client.query_task(task_id=task_id, task_kind=kind)
-                self._send_json(HTTPStatus.OK, result)
+                self._send_json(HTTPStatus.OK, client.query_task(task_id=task_id, task_kind=kind))
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc), "code": "bad_request"})
             except Exception as exc:
-                self._send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
+                self._send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc), "code": "hi3d_error"})
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Unknown route: {path}"})
@@ -145,33 +186,59 @@ class Pasang3DRequestHandler(BaseHTTPRequestHandler):
                 image_name=str(body.get("imageName", "")),
                 image_b64=body.get("imageBase64"),
                 live_api=bool(body.get("liveApi", False)),
+                lang=str(body.get("lang", "en")),
             )
             self._send_json(HTTPStatus.OK, result)
             return
 
-        if path == "/api/hi3d/split":
-            client = Hi3DClient()
-            if not client.is_configured:
-                self._send_json(
-                    HTTPStatus.SERVICE_UNAVAILABLE,
-                    {"error": "Hi3D API credentials not configured in .env; set HI3D_ACCESS_KEY and HI3D_SECRET_KEY."},
-                )
-                return
+        if path in ("/api/hi3d/generate", "/api/hi3d/split"):
             try:
-                result = client.submit_split_task(
-                    model_url=str(body.get("modelUrl", "")),
-                    joint_type=str(body.get("jointType", "pin")),
-                    detail_level=str(body.get("detailLevel", "medium")),
-                    merge_joints=str(body.get("mergeJoints", "no")),
-                )
-                self._send_json(HTTPStatus.OK, result)
+                repair_id = sanitize_segment(str(body.get("repairId", "")), "repairId")
+                if repair_id not in known_repair_ids():
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Unknown repair: {repair_id}", "code": "unknown_repair"})
+                    return
+                if path == "/api/hi3d/generate":
+                    job = start_generate_job(
+                        repair_id,
+                        decode_base64_payload(body.get("imageBase64"), "imageBase64"),
+                        filename=str(body.get("imageName") or "input.png"),
+                        model=str(body.get("model", "hitem3dv2.1")),
+                        resolution=str(body.get("resolution", "1536fast")),
+                        output_format=str(body.get("format", "glb")),
+                    )
+                else:
+                    job = self._start_split(repair_id, body)
             except ValueError as exc:
-                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
-            except Exception as exc:
-                self._send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc), "code": "bad_request"})
+                return
+            except Hi3DError as exc:
+                self._send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc), "code": "hi3d_error"})
+                return
+            self._send_json(HTTPStatus.ACCEPTED, job)
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Unknown route: {path}"})
+
+
+    @staticmethod
+    def _start_split(repair_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Split either a public https model URL or the newest GLB already cached for the repair."""
+        options = {
+            "split_type": str(body.get("splitType", "general")),
+            "level": str(body.get("level", "medium")),
+            "template": str(body.get("template", "a")),
+            "joint": str(body.get("joint", "none")),
+            "merge": str(body.get("merge", "yes")),
+            "output_format": str(body.get("format", "stl")),
+        }
+        if body.get("modelUrl"):
+            return start_split_job(repair_id, options, mesh_url=str(body["modelUrl"]))
+        cache = AssetCache()
+        cached = cache.find_asset(repair_id, "glb", include_mock=hi3d_mode() == "mock")
+        if cached is None:
+            raise ValueError(f"No cached GLB for {repair_id}; run /api/hi3d/generate first or pass modelUrl")
+        mesh = cache.resolve_path(repair_id, cached["file"]).read_bytes()
+        return start_split_job(repair_id, options, mesh_bytes=mesh, mesh_filename=cached["file"])
 
 
 def create_server(host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
