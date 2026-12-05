@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookOpen, Box, Clock, Cpu, Globe, Play, Square } from "lucide-react";
+import { ArrowLeft, BookOpen, Box, Clock, Cpu, Globe, Play, Square } from "lucide-react";
 import { SEEDED_REPAIRS, matchRepairOffline } from "./data/repairs";
 import type { AnalyzeRepairResponse, LanguageCode, RepairSession } from "./types/repair";
 import { ExplodedViewer } from "./components/ExplodedViewer";
@@ -8,11 +8,14 @@ import { StepTimeline } from "./components/StepTimeline";
 import { PrintableFixCard } from "./components/PrintableFixCard";
 import { UI_COPY, type StudioIntent } from "./lib/i18n";
 
+type AppPage = "start" | "studio";
+
 function isAssemblyCase(session: RepairSession): boolean {
   return session.id.includes("billy") || session.category.toLowerCase().includes("manual");
 }
 
-function resolveInitialSession(): {
+function resolveInitialState(): {
+  page: AppPage;
   session: RepairSession;
   intent: StudioIntent;
   stepIndex: number;
@@ -33,6 +36,7 @@ function resolveInitialSession(): {
         matched.steps.findIndex((st) => st.targetPartId === partParam)
       );
       return {
+        page: "studio",
         session: matched,
         intent: isAssemblyCase(matched) ? "assembly" : "repair",
         stepIndex: stepIdx,
@@ -46,6 +50,7 @@ function resolveInitialSession(): {
     const matched = SEEDED_REPAIRS.find((s) => s.id === caseParam);
     if (matched) {
       return {
+        page: "studio",
         session: matched,
         intent: isAssemblyCase(matched) ? "assembly" : "repair",
         stepIndex: 0,
@@ -57,8 +62,9 @@ function resolveInitialSession(): {
 
   const fallback = SEEDED_REPAIRS[0];
   return {
+    page: "start",
     session: fallback,
-    intent: "repair",
+    intent: "assembly",
     stepIndex: 0,
     partId: fallback.steps[0]?.targetPartId ?? fallback.parts[0]?.partId ?? "",
     explodePct: fallback.steps[0]?.recommendedExplodePct ?? 0.35,
@@ -66,7 +72,8 @@ function resolveInitialSession(): {
 }
 
 export default function App() {
-  const initial = useRef(resolveInitialSession()).current;
+  const initial = useRef(resolveInitialState()).current;
+  const [page, setPage] = useState<AppPage>(initial.page);
   const [sessions, setSessions] = useState<RepairSession[]>(SEEDED_REPAIRS);
   const [activeSession, setActiveSession] = useState<RepairSession>(initial.session);
   const [intent, setIntent] = useState<StudioIntent>(initial.intent);
@@ -79,6 +86,8 @@ export default function App() {
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [lastTelemetry, setLastTelemetry] = useState<string | null>("Instant Cache · <5ms");
   const [stlStatus, setStlStatus] = useState<string | null>(null);
+  const [langMenuOpen, setLangMenuOpen] = useState<boolean>(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Built-in APU Saturday A/B User-Test Stopwatch for Hani (#19) Measured Results
   const [timerRunning, setTimerRunning] = useState(false);
@@ -91,6 +100,17 @@ export default function App() {
     const id = window.setInterval(() => setElapsedSec((s) => +(s + 0.1).toFixed(1)), 100);
     return () => window.clearInterval(id);
   }, [timerRunning]);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", handleOutsideClick);
+    return () => window.removeEventListener("mousedown", handleOutsideClick);
+  }, [langMenuOpen]);
 
   // Hydrate from Python backend if running locally
   useEffect(() => {
@@ -106,7 +126,7 @@ export default function App() {
       });
   }, []);
 
-  const applySession = useCallback((session: RepairSession) => {
+  const openSessionInStudio = useCallback((session: RepairSession) => {
     setActiveSession(session);
     setIntent(isAssemblyCase(session) ? "assembly" : "repair");
     setActiveStepIndex(0);
@@ -114,57 +134,59 @@ export default function App() {
     setExplodePct(session.steps[0]?.recommendedExplodePct ?? 0.35);
     setActivePartId(session.steps[0]?.targetPartId ?? session.parts[0]?.partId ?? "");
     setStlStatus(null);
+    setPage("studio");
   }, []);
 
-  const handleIntentChange = useCallback(
-    (nextIntent: StudioIntent) => {
-      setIntent(nextIntent);
-      if (nextIntent === "assembly") {
-        const billy = sessions.find((s) => s.id === "ikea-billy-bookcase") ?? sessions.find(isAssemblyCase);
-        if (billy && activeSession.id !== billy.id) {
-          applySession(billy);
-        }
-      } else {
-        if (isAssemblyCase(activeSession)) {
-          const repairCase = sessions.find((s) => !isAssemblyCase(s));
-          if (repairCase) applySession(repairCase);
-        }
-      }
-    },
-    [activeSession, applySession, sessions]
-  );
+  const handleIntentChange = useCallback((nextIntent: StudioIntent) => {
+    setIntent(nextIntent);
+  }, []);
 
   const handleSelectStep = useCallback(
     (idx: number) => {
-      const step = activeSession.steps[idx];
+      const clamped = Math.max(0, Math.min(activeSession.steps.length - 1, idx));
+      const step = activeSession.steps[clamped];
       if (!step) return;
-      setActiveStepIndex(idx);
+      setActiveStepIndex(clamped);
       setActivePartId(step.targetPartId);
       setExplodePct(step.recommendedExplodePct);
     },
     [activeSession.steps]
   );
 
-  // Keyboard ArrowLeft / ArrowRight navigation for smooth stage demo control
+  const handleUndoStep = useCallback(() => {
+    if (activeStepIndex <= 0) return;
+    const prevIdx = activeStepIndex - 1;
+    const currentStepNum = activeSession.steps[activeStepIndex]?.stepNumber;
+    if (currentStepNum !== undefined) {
+      setCompletedSteps((prev) => prev.filter((n) => n !== currentStepNum));
+    }
+    handleSelectStep(prevIdx);
+  }, [activeSession.steps, activeStepIndex, handleSelectStep]);
+
+  const handleDoStep = useCallback(() => {
+    if (activeStepIndex >= activeSession.steps.length - 1) return;
+    const currentStepNum = activeSession.steps[activeStepIndex]?.stepNumber;
+    if (currentStepNum !== undefined) {
+      setCompletedSteps((prev) => (prev.includes(currentStepNum) ? prev : [...prev, currentStepNum]));
+    }
+    handleSelectStep(activeStepIndex + 1);
+  }, [activeSession.steps, activeStepIndex, handleSelectStep]);
+
+  // Keyboard ArrowLeft (Undo) / ArrowRight (Do) navigation in Studio
   useEffect(() => {
+    if (page !== "studio") return;
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.key === "ArrowRight") {
-        handleSelectStep(Math.min(activeSession.steps.length - 1, activeStepIndex + 1));
+        handleDoStep();
       } else if (e.key === "ArrowLeft") {
-        handleSelectStep(Math.max(0, activeStepIndex - 1));
+        handleUndoStep();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeSession.steps.length, activeStepIndex, handleSelectStep]);
-
-  const handleToggleStepComplete = useCallback((stepNumber: number) => {
-    setCompletedSteps((prev) =>
-      prev.includes(stepNumber) ? prev.filter((n) => n !== stepNumber) : [...prev, stepNumber]
-    );
-  }, []);
+  }, [page, handleDoStep, handleUndoStep]);
 
   const handleSelectPartFrom3D = useCallback(
     (partId: string) => {
@@ -213,17 +235,17 @@ export default function App() {
         });
         if (res.ok) {
           const data: AnalyzeRepairResponse = await res.json();
-          applySession(data.session);
+          openSessionInStudio(data.session);
           setLastTelemetry(`${data.matchedBy} · ${data.latencyMs}ms`);
           return;
         }
       }
       const matched = matchRepairOffline(`${effectiveQuery} ${imageName}`, errorCode);
-      applySession(matched);
+      openSessionInStudio(matched);
       setLastTelemetry(`Instant Cache · ${Math.max(1, Math.round(performance.now() - t0))}ms`);
     } catch {
       const matched = matchRepairOffline(`${effectiveQuery} ${imageName}`, errorCode);
-      applySession(matched);
+      openSessionInStudio(matched);
       setLastTelemetry("Offline Fallback · <5ms");
     } finally {
       setIsAnalyzing(false);
@@ -253,18 +275,26 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-sand/80 bg-ivory/95 px-5 py-3.5 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage text-white shadow-pill">
-              <Box className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-baseline gap-2">
-                <h1 className="text-lg font-extrabold tracking-tight text-ink">
-                  Pasang3D
-                </h1>
-                <span className="text-xs font-bold text-taupe">RepairManual 3D</span>
+            {page === "studio" && (
+              <button
+                type="button"
+                onClick={() => setPage("start")}
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-sand bg-white px-3 py-2 text-xs font-bold text-ink shadow-sm transition hover:bg-oat"
+              >
+                <ArrowLeft className="h-4 w-4 text-sage-dark" />
+                {copy.backToScanBtn}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setPage("start")}
+              className="flex items-center gap-2.5 text-left"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage text-white shadow-pill">
+                <Box className="h-5 w-5" />
               </div>
-              <p className="text-xs font-medium text-taupe-dark">{copy.tagline}</p>
-            </div>
+              <h1 className="text-lg font-extrabold tracking-tight text-ink">Pasang3D</h1>
+            </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -272,9 +302,12 @@ export default function App() {
             {sessions.some((s) => s.id === "ikea-billy-bookcase") && (
               <button
                 type="button"
-                onClick={() => handleIntentChange("assembly")}
+                onClick={() => {
+                  const billy = sessions.find((s) => s.id === "ikea-billy-bookcase");
+                  if (billy) openSessionInStudio(billy);
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
-                  activeSession.id === "ikea-billy-bookcase"
+                  page === "studio" && activeSession.id === "ikea-billy-bookcase"
                     ? "bg-sage text-white shadow-pill"
                     : "border border-sand bg-white text-ink hover:bg-oat"
                 }`}
@@ -319,83 +352,125 @@ export default function App() {
               {useLiveBackend ? copy.liveBackend : copy.instantCache}
             </button>
 
-            {/* Trilingual Toggle */}
-            <div className="inline-flex items-center rounded-2xl border border-sand bg-oat p-0.5 text-xs">
-              <Globe className="mx-1.5 h-3.5 w-3.5 text-taupe-dark" />
-              {(["en", "ms", "zh"] as LanguageCode[]).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => setLanguage(lang)}
-                  className={`rounded-xl px-2.5 py-1 font-bold uppercase transition ${
-                    language === lang ? "bg-sage text-white shadow-sm" : "text-taupe-dark hover:text-ink"
-                  }`}
-                >
-                  {lang === "ms" ? "BM" : lang === "zh" ? "中文" : "EN"}
-                </button>
-              ))}
+            {/* Top-Right Language Switcher — Earth Icon Only */}
+            <div ref={langMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setLangMenuOpen((v) => !v)}
+                aria-label="Change language"
+                aria-expanded={langMenuOpen}
+                title={`Language: ${language === "ms" ? "BM" : language === "zh" ? "中文" : "EN"}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                  langMenuOpen
+                    ? "border-sage bg-sage text-white shadow-pill"
+                    : "border-sand bg-oat text-ink hover:border-sage hover:bg-white"
+                }`}
+              >
+                <Globe className="h-4 w-4" />
+              </button>
+
+              {langMenuOpen && (
+                <div className="absolute right-0 mt-2 w-40 overflow-hidden rounded-2xl border border-sand bg-white p-1.5 shadow-xl">
+                  {(
+                    [
+                      { code: "en", label: "English", short: "EN" },
+                      { code: "ms", label: "Bahasa Melayu", short: "BM" },
+                      { code: "zh", label: "中文", short: "中文" },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => {
+                        setLanguage(item.code);
+                        setLangMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${
+                        language === item.code
+                          ? "bg-sage text-white"
+                          : "text-ink hover:bg-oat"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <span className="font-mono text-[10px] opacity-85">{item.short}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-5 lg:grid-cols-12">
-        <div className="flex flex-col gap-5 lg:col-span-4">
+      {/* PAGE 1: Dedicated Starting Hub — TnG-Style Scan + QR + Mode Selector */}
+      {page === "start" ? (
+        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-7">
           <RepairScanner
             sessions={sessions}
             activeSessionId={activeSession.id}
             language={language}
             intent={intent}
             onIntentChange={handleIntentChange}
-            onSelectSession={applySession}
+            onSelectSession={openSessionInStudio}
             onAnalyze={handleAnalyze}
             isAnalyzing={isAnalyzing}
             lastTelemetry={lastTelemetry}
           />
-          <PrintableFixCard
-            fix={activeSession.printableFix}
-            applianceName={activeSession.applianceName}
-            language={language}
-            onDownloadSTL={handleDownloadSTL}
-            stlDownloadStatus={stlStatus}
-          />
-        </div>
-
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <div className="rounded-3xl border border-sand/80 bg-white px-5 py-3.5 shadow-editorial">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-ink">{activeSession.applianceName}</h2>
-              <span className="rounded-full bg-oat px-3 py-0.5 text-[11px] font-semibold text-taupe-dark">
-                {activeSession.category}
-              </span>
+        </main>
+      ) : (
+        /* PAGE 2: Clean Full-Focus 3D Interactive Studio (No Scanner / No QR Clutter) */
+        <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-5 lg:grid-cols-12">
+          <div className="flex flex-col gap-4 lg:col-span-8">
+            <div className="rounded-3xl border border-sand/80 bg-white px-5 py-3.5 shadow-editorial">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-extrabold text-ink">{activeSession.applianceName}</h2>
+                <span className="rounded-full bg-oat px-3 py-0.5 text-[11px] font-bold text-taupe-dark">
+                  {activeSession.category}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-taupe-dark">{activeSession.summary[language]}</p>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-taupe-dark">{activeSession.summary[language]}</p>
+            <div className="flex-1">
+              <ExplodedViewer
+                session={activeSession}
+                language={language}
+                currentStepNumber={activeSession.steps[activeStepIndex]?.stepNumber ?? 1}
+                totalSteps={activeSession.steps.length}
+                canUndoStep={activeStepIndex > 0}
+                canDoStep={activeStepIndex < activeSession.steps.length - 1}
+                onUndoStep={handleUndoStep}
+                onDoStep={handleDoStep}
+                explodePct={explodePct}
+                onExplodePctChange={setExplodePct}
+                activePartId={activePartId}
+                onSelectPart={handleSelectPartFrom3D}
+                onRegisterStlExporter={handleRegisterStlExporter}
+              />
+            </div>
           </div>
-          <div className="flex-1">
-            <ExplodedViewer
-              session={activeSession}
-              language={language}
-              currentStepNumber={activeSession.steps[activeStepIndex]?.stepNumber ?? 1}
-              explodePct={explodePct}
-              onExplodePctChange={setExplodePct}
+
+          <div className="flex flex-col gap-5 lg:col-span-4">
+            <StepTimeline
+              parts={activeSession.parts}
+              steps={activeSession.steps}
+              activeStepIndex={activeStepIndex}
               activePartId={activePartId}
+              completedSteps={completedSteps}
+              language={language}
               onSelectPart={handleSelectPartFrom3D}
-              onRegisterStlExporter={handleRegisterStlExporter}
+              onUndoStep={handleUndoStep}
+              onDoStep={handleDoStep}
+            />
+            <PrintableFixCard
+              fix={activeSession.printableFix}
+              applianceName={activeSession.applianceName}
+              language={language}
+              onDownloadSTL={handleDownloadSTL}
+              stlDownloadStatus={stlStatus}
             />
           </div>
-        </div>
-
-        <div className="lg:col-span-3">
-          <StepTimeline
-            steps={activeSession.steps}
-            activeStepIndex={activeStepIndex}
-            completedSteps={completedSteps}
-            language={language}
-            onSelectStep={handleSelectStep}
-            onToggleStepComplete={handleToggleStepComplete}
-          />
-        </div>
-      </main>
+        </main>
+      )}
     </div>
   );
 }

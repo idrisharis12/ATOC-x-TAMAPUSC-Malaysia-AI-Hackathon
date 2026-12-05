@@ -1,5 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
-import { BookOpen, Camera, RotateCcw, Search, Send, Sparkles, Upload, Wrench, X } from "lucide-react";
+import QRCode from "qrcode";
+import {
+  BookOpen,
+  Camera,
+  Flashlight,
+  ImagePlus,
+  QrCode,
+  RotateCcw,
+  ScanLine,
+  Search,
+  Send,
+  Sparkles,
+  Wrench,
+  X,
+} from "lucide-react";
 import type { LanguageCode, RepairSession } from "../types/repair";
 import { UI_COPY, type StudioIntent } from "../lib/i18n";
 
@@ -37,12 +51,15 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
   const [imageName, setImageName] = useState("");
   const [imageBase64, setImageBase64] = useState<string | undefined>(undefined);
 
-  // Live Camera Modal state
-  const [cameraOpen, setCameraOpen] = useState(false);
+  // TnG-style live viewfinder state
+  const [scannerTab, setScannerTab] = useState<"scan" | "qr">("scan");
+  const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
-  const [capturedSnap, setCapturedSnap] = useState<string | null>(null);
+  const [torchOn, setTorchOn] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const copy = UI_COPY[language];
 
@@ -51,81 +68,91 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
+    setCameraActive(false);
+    setTorchOn(false);
   };
 
-  useEffect(() => {
-    if (!cameraOpen || capturedSnap) {
-      stopCameraStream();
-      return;
-    }
-
-    let cancelled = false;
+  // Start live camera automatically when on the Scan tab
+  const startCamera = () => {
     setCameraError(null);
-
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError(copy.cameraUnavailableFallback);
       return;
     }
-
     navigator.mediaDevices
       .getUserMedia({ video: { facingMode: "environment" }, audio: false })
       .then((stream) => {
-        if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
         streamRef.current = stream;
+        setCameraActive(true);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           videoRef.current.play().catch(() => {});
         }
       })
       .catch(() => {
-        if (!cancelled) {
-          setCameraError(copy.cameraUnavailableFallback);
-        }
+        setCameraActive(false);
+        setCameraError(copy.cameraUnavailableFallback);
       });
-
-    return () => {
-      cancelled = true;
-      stopCameraStream();
-    };
-  }, [cameraOpen, capturedSnap, copy.cameraUnavailableFallback]);
-
-  const handleCloseCamera = () => {
-    stopCameraStream();
-    setCapturedSnap(null);
-    setCameraError(null);
-    setCameraOpen(false);
   };
 
-  const handleCaptureFrame = () => {
+  useEffect(() => {
+    if (scannerTab === "scan" && !imageBase64) {
+      startCamera();
+    } else {
+      stopCameraStream();
+    }
+    return () => {
+      stopCameraStream();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scannerTab, imageBase64]);
+
+  // Generate QR code for the "Show QR" tab inside the TnG scanner
+  useEffect(() => {
+    const targetCase = intent === "assembly" ? "ikea-billy-bookcase" : activeSessionId;
+    const shareUrl = `${window.location.origin}${window.location.pathname}?case=${encodeURIComponent(targetCase)}`;
+    QRCode.toDataURL(shareUrl, {
+      width: 210,
+      margin: 1,
+      color: { dark: "#181512", light: "#FFFFFF" },
+    })
+      .then(setQrDataUrl)
+      .catch(() => setQrDataUrl(""));
+  }, [intent, activeSessionId]);
+
+  const handleToggleTorch = async () => {
+    const next = !torchOn;
+    setTorchOn(next);
+    const track = streamRef.current?.getVideoTracks()?.[0];
+    if (track && "applyConstraints" in track) {
+      try {
+        await track.applyConstraints({
+          advanced: [{ torch: next } as MediaTrackConstraintSet],
+        });
+      } catch {
+        // Desktop webcams don't expose hardware torch; visual studio fill light still toggles
+      }
+    }
+  };
+
+  const handleSnapFrame = () => {
     const video = videoRef.current;
-    if (!video || !video.videoWidth || !video.videoHeight) return;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      // Fallback: if no webcam stream is available, open Gallery picker
+      fileInputRef.current?.click();
+      return;
+    }
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
-    setCapturedSnap(dataUrl);
-    stopCameraStream();
-  };
-
-  const handleSendCapturedPhoto = async () => {
-    if (!capturedSnap) return;
-    const snapName = intent === "assembly" ? "camera-manual-snap.jpg" : "camera-broken-part.jpg";
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+    const snapName = intent === "assembly" ? "scan-manual.jpg" : "scan-broken-part.jpg";
     setImageName(snapName);
-    setImageBase64(capturedSnap);
-    handleCloseCamera();
-    await onAnalyze({
-      query: query || (intent === "assembly" ? "ikea billy bookcase" : ""),
-      errorCode,
-      imageName: snapName,
-      imageBase64: capturedSnap,
-      intent,
-    });
+    setImageBase64(dataUrl);
+    stopCameraStream();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -136,6 +163,7 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
     reader.onload = () => {
       if (typeof reader.result === "string") {
         setImageBase64(reader.result);
+        stopCameraStream();
       }
     };
     reader.readAsDataURL(file);
@@ -146,8 +174,9 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
     setImageBase64(undefined);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    stopCameraStream();
     await onAnalyze({ query, errorCode, imageName, imageBase64, intent });
   };
 
@@ -161,287 +190,338 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
   });
 
   return (
-    <section className="rounded-3xl border border-sand/80 bg-oat/75 p-5 shadow-editorial">
-      {/* 01 / MODE SELECTOR — Fix Broken vs Assembly Manual */}
-      <div className="mb-4">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-sage-dark">
-            01 / {copy.intentPrompt}
-          </span>
-          {lastTelemetry && (
-            <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-sage-dark ring-1 ring-sand">
-              {lastTelemetry}
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* LEFT: Touch 'n Go eWallet-Inspired Scan & QR Frame */}
+      <section className="overflow-hidden rounded-[32px] border border-sand bg-[#0E0F10] text-white shadow-2xl lg:col-span-5">
+        {/* TnG-Style Top Bar (Themed in Pasang3D Sage) */}
+        <div className="flex items-center justify-between bg-gradient-to-r from-sage-dark via-sage to-sage-dark px-5 py-3.5">
+          <div className="flex items-center gap-2">
+            <ScanLine className="h-4 w-4 text-ivory" />
+            <span className="text-sm font-extrabold tracking-wide text-white">
+              {scannerTab === "scan" ? "Scan" : copy.startPageQrTitle}
             </span>
+          </div>
+          <div className="inline-flex rounded-full bg-black/25 p-0.5 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setScannerTab("scan")}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
+                scannerTab === "scan" ? "bg-white text-ink shadow-sm" : "text-white/80 hover:text-white"
+              }`}
+            >
+              <Camera className="h-3 w-3" />
+              Scan
+            </button>
+            <button
+              type="button"
+              onClick={() => setScannerTab("qr")}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
+                scannerTab === "qr" ? "bg-white text-ink shadow-sm" : "text-white/80 hover:text-white"
+              }`}
+            >
+              <QrCode className="h-3 w-3" />
+              QR
+            </button>
+          </div>
+        </div>
+
+        {/* Dark Viewfinder Body */}
+        <div className="relative flex min-h-[430px] flex-col items-center justify-between px-5 py-6">
+          {/* Live Camera Feed Background */}
+          {scannerTab === "scan" && !imageBase64 && (
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                cameraActive ? (torchOn ? "opacity-90 brightness-125" : "opacity-75") : "opacity-0"
+              }`}
+            />
           )}
-        </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => onIntentChange("repair")}
-            aria-pressed={intent === "repair"}
-            className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
-              intent === "repair"
-                ? "border-clay bg-white shadow-pill ring-1 ring-clay/30"
-                : "border-sand/80 bg-ivory/75 hover:bg-white"
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-xl transition ${
-                  intent === "repair" ? "bg-clay text-white shadow-sm" : "bg-oat text-taupe-dark"
-                }`}
+
+          {/* Subtle Vignette Scrim over Camera */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-black/85" />
+
+          {/* Top Prompt Label */}
+          <p className="relative z-10 text-center text-xs font-semibold tracking-wide text-white/95">
+            {scannerTab === "qr"
+              ? copy.startPageQrDesc
+              : imageBase64
+              ? imageName
+              : "Scan Barcode, QR Code, Manual or Broken Part"}
+          </p>
+
+          {/* Center Square Reticle with 4 TnG Corner Brackets */}
+          <div className="relative z-10 my-4 flex h-[216px] w-[216px] items-center justify-center">
+            {/* 4 Corner Brackets */}
+            <span className="pointer-events-none absolute left-0 top-0 h-8 w-8 rounded-tl-xl border-l-4 border-t-4 border-[#8FB898]" />
+            <span className="pointer-events-none absolute right-0 top-0 h-8 w-8 rounded-tr-xl border-r-4 border-t-4 border-[#8FB898]" />
+            <span className="pointer-events-none absolute bottom-0 left-0 h-8 w-8 rounded-bl-xl border-b-4 border-l-4 border-[#8FB898]" />
+            <span className="pointer-events-none absolute bottom-0 right-0 h-8 w-8 rounded-br-xl border-b-4 border-r-4 border-[#8FB898]" />
+
+            {scannerTab === "qr" ? (
+              <div className="rounded-2xl bg-white p-2.5 shadow-xl">
+                {qrDataUrl ? (
+                  <img
+                    src={qrDataUrl}
+                    alt="Mobile 3D preview QR code"
+                    className="h-[172px] w-[172px] rounded-xl"
+                  />
+                ) : (
+                  <div className="h-[172px] w-[172px] animate-pulse rounded-xl bg-oat" />
+                )}
+              </div>
+            ) : imageBase64 ? (
+              <div className="relative h-[190px] w-[190px] overflow-hidden rounded-2xl border border-white/25 bg-black/50">
+                {imageBase64.startsWith("data:image/") ? (
+                  <img
+                    src={imageBase64}
+                    alt="Uploaded broken part preview"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-white">
+                    <BookOpen className="h-8 w-8 text-[#8FB898]" />
+                    <span className="text-xs font-bold">PDF Manual Ready</span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={handleClearImage}
+                  aria-label={copy.removePhotoAria}
+                  className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 text-white hover:bg-black"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="relative h-[196px] w-[196px] overflow-hidden rounded-xl">
+                {/* Animated TnG Laser Scan Line */}
+                <div className="animate-tng-scan h-0.5 w-full bg-gradient-to-r from-transparent via-[#8FB898] to-transparent shadow-[0_0_12px_#8FB898]" />
+                {!cameraActive && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-3 text-center">
+                    <Camera className="mb-2 h-7 w-7 text-white/60" />
+                    <span className="text-[11px] leading-snug text-white/75">
+                      {cameraError ? "Camera unavailable — use Gallery below" : "Starting camera..."}
+                    </span>
+                    {cameraError && (
+                      <button
+                        type="button"
+                        onClick={startCamera}
+                        className="mt-2 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold text-white hover:bg-white/25"
+                      >
+                        Retry Camera
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Controls (Torch + Snap + Full-Width "Scan From Gallery" Pill) */}
+          <div className="relative z-10 flex w-full flex-col items-center gap-3.5">
+            {scannerTab === "scan" && !imageBase64 && (
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={handleToggleTorch}
+                  aria-label="Toggle flashlight"
+                  title="Flashlight"
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border transition ${
+                    torchOn
+                      ? "border-[#8FB898] bg-[#8FB898] text-ink shadow-lg"
+                      : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+                  }`}
+                >
+                  <Flashlight className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSnapFrame}
+                  aria-label={copy.cameraSnapBtn}
+                  title={copy.cameraSnapBtn}
+                  className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-white/80 bg-sage text-white shadow-xl transition hover:scale-105 hover:bg-sage-dark"
+                >
+                  <Camera className="h-6 w-6" />
+                </button>
+              </div>
+            )}
+
+            {imageBase64 && scannerTab === "scan" ? (
+              <div className="flex w-full gap-2">
+                <button
+                  type="button"
+                  onClick={handleClearImage}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-3 text-xs font-bold text-white hover:bg-white/20"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  {copy.cameraRetakeBtn}
+                </button>
+                <button
+                  type="button"
+                  disabled={isAnalyzing}
+                  onClick={() => handleSubmit()}
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-sage px-4 py-3 text-xs font-bold text-white shadow-lg transition hover:bg-sage-dark disabled:opacity-60"
+                >
+                  {isAnalyzing ? <Sparkles className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  {isAnalyzing ? copy.analyzing : copy.cameraUseAndSendBtn}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-sage px-5 py-3 text-xs font-extrabold tracking-wide text-white shadow-lg transition hover:bg-sage-dark"
               >
-                <Wrench className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-bold text-ink">{copy.intentRepairTitle}</span>
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-taupe-dark">{copy.intentRepairDesc}</p>
-          </button>
+                <ImagePlus className="h-4 w-4" />
+                Scan From Gallery
+              </button>
+            )}
 
-          <button
-            type="button"
-            onClick={() => onIntentChange("assembly")}
-            aria-pressed={intent === "assembly"}
-            className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
-              intent === "assembly"
-                ? "border-sage bg-white shadow-pill ring-1 ring-sage/30"
-                : "border-sand/80 bg-ivory/75 hover:bg-white"
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-xl transition ${
-                  intent === "assembly" ? "bg-sage text-white shadow-sm" : "bg-oat text-taupe-dark"
-                }`}
-              >
-                <BookOpen className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-bold text-ink">{copy.intentAssemblyTitle}</span>
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-taupe-dark">{copy.intentAssemblyDesc}</p>
-          </button>
-        </div>
-      </div>
-
-      {/* 02 / CAMERA SNAP & MANUAL UPLOAD */}
-      <div className="border-t border-sand/70 pt-4">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-sage-dark">
-          02 / SCAN &amp; MANUAL
-        </div>
-        <h2 className="mt-1 flex items-center gap-2 text-sm font-bold text-ink">
-          <Camera className="h-4 w-4 text-clay-dark" />
-          {copy.scannerHeading}
-        </h2>
-        <p className="mt-0.5 text-[11px] text-taupe-dark">{copy.scannerSubtitle}</p>
-
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setCameraOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-sage px-3 py-2.5 text-xs font-bold text-white shadow-pill transition hover:bg-sage-dark"
-          >
-            <Camera className="h-4 w-4" />
-            {copy.openCameraCta}
-          </button>
-          <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-dashed border-taupe/60 bg-white px-3 py-2.5 text-xs font-semibold text-ink transition hover:border-sage hover:bg-ivory">
-            <Upload className="h-4 w-4 text-clay-dark" />
-            <span className="truncate">{imageName || copy.uploadPhoto}</span>
             <input
+              ref={fileInputRef}
               type="file"
               accept="image/*,.pdf"
               capture="environment"
               className="hidden"
               onChange={handleFileChange}
             />
-          </label>
+          </div>
         </div>
+      </section>
 
-        <form onSubmit={handleSubmit} className="mt-2.5 space-y-2.5">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={copy.queryPlaceholder}
-              className="sm:col-span-2 rounded-2xl border border-sand bg-white px-3.5 py-2.5 text-xs text-ink placeholder-taupe focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/20"
-            />
-            <input
-              type="text"
-              value={errorCode}
-              onChange={(e) => setErrorCode(e.target.value)}
-              placeholder={copy.codePlaceholder}
-              className="rounded-2xl border border-sand bg-white px-3.5 py-2.5 text-xs text-ink placeholder-taupe focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/20"
-            />
+      {/* RIGHT: Step 1 Mode Selector (Fix Broken vs Assembly Manual) + Quick Guides */}
+      <section className="flex flex-col justify-between rounded-3xl border border-sand/80 bg-oat/75 p-5 shadow-editorial lg:col-span-7">
+        <div>
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-sage-dark">
+              01 / {copy.intentPrompt}
+            </span>
+            {lastTelemetry && (
+              <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-sage-dark ring-1 ring-sand">
+                {lastTelemetry}
+              </span>
+            )}
           </div>
 
-          {imageBase64 && (
-            <div className="flex items-center justify-between gap-2 rounded-2xl border border-sand bg-white p-2.5">
-              <div className="flex items-center gap-2.5 overflow-hidden">
-                {imageBase64.startsWith("data:image/") ? (
-                  <img
-                    src={imageBase64}
-                    alt="Uploaded broken part preview"
-                    className="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-sand"
-                  />
-                ) : (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sage-light text-xs font-bold text-sage-dark">
-                    PDF
-                  </div>
-                )}
-                <span className="truncate font-mono text-[11px] font-medium text-ink">{imageName}</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleClearImage}
-                aria-label={copy.removePhotoAria}
-                className="rounded-xl p-1 text-taupe-dark hover:bg-oat hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={isAnalyzing}
-            className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-clay px-3.5 py-2.5 text-xs font-bold text-white shadow-pill transition hover:bg-clay-dark disabled:opacity-60"
-          >
-            {isAnalyzing ? <Sparkles className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-            {isAnalyzing ? copy.analyzing : copy.identifyCta}
-          </button>
-        </form>
-      </div>
-
-      {/* Quick-Start Verified Guides */}
-      <div className="mt-4 border-t border-sand/70 pt-3.5">
-        <div className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-sage-dark">
-          <span>{copy.verifiedCasesHeading}</span>
-          <span className="font-mono text-[10px] text-taupe-dark">{sessions.length}</span>
-        </div>
-        <div className="grid grid-cols-1 gap-2">
-          {orderedSessions.map((s) => {
-            const active = s.id === activeSessionId;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onSelectSession(s)}
-                className={`flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left text-xs transition ${
-                  active
-                    ? "bg-sage text-white shadow-pill"
-                    : "border border-sand/80 bg-white text-ink hover:border-taupe hover:bg-ivory"
-                }`}
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-bold">{s.applianceName}</div>
-                  <div className={`text-[10px] ${active ? "text-white/85" : "text-taupe-dark"}`}>
-                    {s.steps.length} {copy.stepWord}s · {s.category}
-                  </div>
-                </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => onIntentChange("repair")}
+              aria-pressed={intent === "repair"}
+              className={`flex flex-col items-start rounded-2xl border p-4 text-left transition ${
+                intent === "repair"
+                  ? "border-2 border-clay bg-white shadow-pill"
+                  : "border-sand/80 bg-ivory/80 hover:bg-white"
+              }`}
+            >
+              <div className="flex items-center gap-2">
                 <span
-                  className={`shrink-0 rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold ${
-                    active ? "bg-white/20 text-white" : "bg-oat text-taupe-dark"
+                  className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${
+                    intent === "repair" ? "bg-clay text-white shadow-sm" : "bg-oat text-taupe-dark"
                   }`}
                 >
-                  {s.errorCode}
+                  <Wrench className="h-4 w-4" />
                 </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Live Camera Capture Modal */}
-      {cameraOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label={copy.cameraModalTitle}
-        >
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-sand bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-sand/60 bg-ivory px-5 py-3.5">
-              <div>
-                <h4 className="text-sm font-bold text-ink">{copy.cameraModalTitle}</h4>
-                <p className="text-[11px] text-taupe-dark">{copy.cameraModalHint}</p>
+                <span className="text-xs font-extrabold text-ink">{copy.intentRepairTitle}</span>
               </div>
-              <button
-                type="button"
-                onClick={handleCloseCamera}
-                aria-label="Close camera modal"
-                className="rounded-xl p-1.5 text-taupe-dark hover:bg-oat hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-taupe-dark">{copy.intentRepairDesc}</p>
+            </button>
 
-            <div className="bg-ink p-3.5">
-              {cameraError ? (
-                <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl bg-ink/80 p-5 text-center ring-1 ring-white/10">
-                  <Camera className="mb-2 h-8 w-8 text-clay" />
-                  <p className="text-xs leading-relaxed text-ivory">{cameraError}</p>
-                </div>
-              ) : capturedSnap ? (
-                <img
-                  src={capturedSnap}
-                  alt="Captured snapshot preview"
-                  className="max-h-[300px] w-full rounded-2xl object-contain"
-                />
-              ) : (
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="max-h-[300px] w-full rounded-2xl bg-black object-cover"
-                />
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => onIntentChange("assembly")}
+              aria-pressed={intent === "assembly"}
+              className={`flex flex-col items-start rounded-2xl border p-4 text-left transition ${
+                intent === "assembly"
+                  ? "border-2 border-sage bg-white shadow-pill"
+                  : "border-sand/80 bg-ivory/80 hover:bg-white"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${
+                    intent === "assembly" ? "bg-sage text-white shadow-sm" : "bg-oat text-taupe-dark"
+                  }`}
+                >
+                  <BookOpen className="h-4 w-4" />
+                </span>
+                <span className="text-xs font-extrabold text-ink">{copy.intentAssemblyTitle}</span>
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-taupe-dark">{copy.intentAssemblyDesc}</p>
+            </button>
+          </div>
 
-            <div className="flex items-center justify-between gap-2 bg-ivory px-5 py-3.5">
-              {!capturedSnap ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleCloseCamera}
-                    className="rounded-2xl border border-sand bg-white px-4 py-2.5 text-xs font-semibold text-taupe-dark hover:bg-oat"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    disabled={Boolean(cameraError)}
-                    onClick={handleCaptureFrame}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-clay px-4 py-2.5 text-xs font-bold text-white shadow-pill hover:bg-clay-dark disabled:opacity-40"
-                  >
-                    <Camera className="h-4 w-4" />
-                    {copy.cameraSnapBtn}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setCapturedSnap(null)}
-                    className="inline-flex items-center gap-1.5 rounded-2xl border border-sand bg-white px-3.5 py-2.5 text-xs font-semibold text-taupe-dark hover:bg-oat"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    {copy.cameraRetakeBtn}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSendCapturedPhoto}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-sage px-4 py-2.5 text-xs font-bold text-white shadow-pill hover:bg-sage-dark"
-                  >
-                    <Send className="h-4 w-4" />
-                    {copy.cameraUseAndSendBtn}
-                  </button>
-                </>
-              )}
+          {/* Optional Quick Search / Code Input */}
+          <form onSubmit={handleSubmit} className="mt-4 space-y-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={copy.queryPlaceholder}
+                className="sm:col-span-2 rounded-2xl border border-sand bg-white px-3.5 py-2.5 text-xs text-ink placeholder-taupe focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/20"
+              />
+              <input
+                type="text"
+                value={errorCode}
+                onChange={(e) => setErrorCode(e.target.value)}
+                placeholder={copy.codePlaceholder}
+                className="rounded-2xl border border-sand bg-white px-3.5 py-2.5 text-xs text-ink placeholder-taupe focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/20"
+              />
             </div>
+            <button
+              type="submit"
+              disabled={isAnalyzing}
+              className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-clay px-4 py-2.5 text-xs font-bold text-white shadow-pill transition hover:bg-clay-dark disabled:opacity-60"
+            >
+              {isAnalyzing ? <Sparkles className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+              {isAnalyzing ? copy.analyzing : copy.identifyCta}
+            </button>
+          </form>
+        </div>
+
+        {/* Quick-Start Verified Guides */}
+        <div className="mt-5 border-t border-sand/70 pt-4">
+          <div className="mb-2.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-sage-dark">
+            <span>{copy.verifiedCasesHeading}</span>
+            <span className="font-mono text-[10px] text-taupe-dark">{sessions.length}</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {orderedSessions.map((s) => {
+              const active = s.id === activeSessionId;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => onSelectSession(s)}
+                  className={`flex items-center justify-between gap-2 rounded-2xl px-3.5 py-3 text-left text-xs transition ${
+                    active
+                      ? "bg-sage text-white shadow-pill"
+                      : "border border-sand/80 bg-white text-ink hover:border-sage hover:bg-ivory"
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-bold">{s.applianceName}</div>
+                    <div className={`text-[10px] ${active ? "text-white/85" : "text-taupe-dark"}`}>
+                      {s.steps.length} {copy.stepWord}s
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold ${
+                      active ? "bg-white/20 text-white" : "bg-oat text-taupe-dark"
+                    }`}
+                  >
+                    {s.errorCode}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
-      )}
-    </section>
+      </section>
+    </div>
   );
 };

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { Eye, EyeOff, Focus, Layers, RefreshCw, RotateCcw, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Focus, Layers, RefreshCw, RotateCcw, Undo2, X } from "lucide-react";
 import type { LanguageCode, RepairSession } from "../types/repair";
 import { computeAutoExplosionVector, computePartOffset } from "../lib/explosionMath";
 import { buildProceduralAssembly } from "../lib/proceduralAssemblies";
@@ -15,6 +15,11 @@ interface ExplodedViewerProps {
   session: RepairSession;
   language: LanguageCode;
   currentStepNumber: number;
+  totalSteps: number;
+  canUndoStep: boolean;
+  canDoStep: boolean;
+  onUndoStep: () => void;
+  onDoStep: () => void;
   explodePct: number;
   onExplodePctChange: (pct: number) => void;
   activePartId: string;
@@ -44,6 +49,11 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   session,
   language,
   currentStepNumber,
+  totalSteps,
+  canUndoStep,
+  canDoStep,
+  onUndoStep,
+  onDoStep,
   explodePct,
   onExplodePctChange,
   activePartId,
@@ -81,6 +91,8 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   const hiddenIdsRef = useRef<Set<string>>(new Set(hiddenPartIds));
   const autoSpinRef = useRef(autoSpin);
   const onSelectPartRef = useRef(onSelectPart);
+  const onUndoStepRef = useRef(onUndoStep);
+  const onDoStepRef = useRef(onDoStep);
 
   explodeRef.current = explodePct;
   activePartRef.current = activePartId;
@@ -91,10 +103,13 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   hiddenIdsRef.current = new Set(hiddenPartIds);
   autoSpinRef.current = autoSpin;
   onSelectPartRef.current = onSelectPart;
+  onUndoStepRef.current = onUndoStep;
+  onDoStepRef.current = onDoStep;
 
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const partsMapRef = useRef<Map<string, PartEntry>>(new Map());
+  const floatingLabelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     onRegisterStlExporter((partId: string, filename: string) => {
@@ -261,8 +276,30 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    let downInfo: { x: number; y: number; button: number } | null = null;
 
     const handlePointerDown = (event: PointerEvent) => {
+      downInfo = { x: event.clientX, y: event.clientY, button: event.button };
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      if (!downInfo) return;
+      const dx = event.clientX - downInfo.x;
+      const dy = event.clientY - downInfo.y;
+      const btn = downInfo.button;
+      downInfo = null;
+
+      // Ignore drags (orbit / pan) — only treat clean clicks/taps (<6px) as step or part selection
+      if (Math.hypot(dx, dy) > 6) return;
+
+      // Right-click on 3D canvas = Undo furniture step
+      if (btn === 2) {
+        onUndoStepRef.current();
+        return;
+      }
+
+      if (btn !== 0) return;
+
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -280,9 +317,19 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
         if (hitPartId) {
           onSelectPartRef.current(hitPartId);
         }
+      } else {
+        // Left-click on white studio backdrop = Do next furniture step
+        onDoStepRef.current();
       }
     };
+
+    const handleContextMenu = (event: MouseEvent) => {
+      event.preventDefault();
+    };
+
     renderer.domElement.addEventListener("pointerdown", handlePointerDown);
+    renderer.domElement.addEventListener("pointerup", handlePointerUp);
+    renderer.domElement.addEventListener("contextmenu", handleContextMenu);
 
     const handleResize = () => {
       if (!container) return;
@@ -297,6 +344,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     const targetVec = new THREE.Vector3();
     const desiredFocus = new THREE.Vector3();
     const partWorldCenter = new THREE.Vector3();
+    const projectedPos = new THREE.Vector3();
     const tempBox = new THREE.Box3();
     let frameId = 0;
 
@@ -384,6 +432,27 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
       controls.target.lerp(desiredFocus, 0.06);
       controls.update();
       renderer.render(scene, camera);
+
+      // Update live 3D-tracked floating part callout label position
+      const labelEl = floatingLabelRef.current;
+      if (labelEl) {
+        if (foundActive) {
+          projectedPos.copy(partWorldCenter).project(camera);
+          const inFront = projectedPos.z >= -1 && projectedPos.z <= 1;
+          if (inFront) {
+            const cw = renderer.domElement.clientWidth || width;
+            const ch = renderer.domElement.clientHeight || height;
+            const sx = Math.max(88, Math.min(cw - 88, (projectedPos.x * 0.5 + 0.5) * cw));
+            const sy = Math.max(58, Math.min(ch - 48, (-projectedPos.y * 0.5 + 0.5) * ch));
+            labelEl.style.opacity = "1";
+            labelEl.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -135%)`;
+          } else {
+            labelEl.style.opacity = "0";
+          }
+        } else {
+          labelEl.style.opacity = "0";
+        }
+      }
     };
 
     animate();
@@ -393,6 +462,8 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
+      renderer.domElement.removeEventListener("pointerup", handlePointerUp);
+      renderer.domElement.removeEventListener("contextmenu", handleContextMenu);
       controls.dispose();
       renderer.dispose();
     };
@@ -515,9 +586,37 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
         </div>
       </div>
 
-      {/* Pure White 3D Canvas + Floating Camera Presets & Parts Drawer */}
+      {/* Pure White 3D Canvas + Floating 3D Part Callout Label & Controls */}
       <div className="relative flex-1 bg-white">
-        <div ref={mountRef} className="h-full min-h-[360px] w-full cursor-grab active:cursor-grabbing" />
+        <div ref={mountRef} className="h-full min-h-[380px] w-full cursor-grab active:cursor-grabbing" />
+
+        {/* Live 3D-Tracked Callout Label pointing to the active item being assembled */}
+        {activePart && (
+          <div
+            ref={floatingLabelRef}
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute left-0 top-0 z-10 transition-opacity duration-150"
+          >
+            <div className="flex items-center gap-2 rounded-2xl border border-sage bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur">
+              <span
+                className="h-3 w-3 shrink-0 rounded-full ring-2 ring-sage/30"
+                style={{ backgroundColor: activePart.color || "#9A5B3D" }}
+              />
+              <div className="whitespace-nowrap">
+                <div className="text-[11px] font-extrabold leading-tight text-ink">
+                  {activePart.label[language]}
+                </div>
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-sage-dark">
+                  {activePart.quantity && <span>{activePart.quantity}</span>}
+                  {activePart.partCode && <span>· {activePart.partCode}</span>}
+                  <span className="uppercase text-taupe">({activePart.jointType})</span>
+                </div>
+              </div>
+            </div>
+            <div className="mx-auto h-3 w-0.5 bg-sage" />
+            <div className="mx-auto h-2 w-2 rounded-full border-2 border-white bg-sage shadow" />
+          </div>
+        )}
 
         {/* Camera Angle Pill Bar */}
         <div className="pointer-events-auto absolute left-3.5 top-3.5 flex items-center gap-1 rounded-2xl border border-sand/80 bg-ivory/95 p-1 shadow-pill backdrop-blur">
@@ -536,6 +635,35 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
             </button>
           ))}
         </div>
+
+        {/* Floating Step Badge (Top-Right) */}
+        <div className="pointer-events-none absolute right-3.5 top-3.5 rounded-2xl border border-sand/80 bg-ivory/95 px-3 py-1.5 font-mono text-xs font-bold text-ink shadow-pill backdrop-blur">
+          {copy.stepWord} {currentStepNumber} / {totalSteps}
+        </div>
+
+        {/* Tactile Left (Undo Step) & Right (Do Step) Tap Controls on 3D Canvas */}
+        <button
+          type="button"
+          disabled={!canUndoStep}
+          onClick={onUndoStep}
+          title={`${copy.undoStepBtn} (Right-Click / ←)`}
+          className="pointer-events-auto absolute left-3.5 top-1/2 z-10 -translate-y-1/2 inline-flex items-center gap-1 rounded-2xl border border-sand bg-ivory/95 px-3 py-2.5 text-xs font-bold text-ink shadow-pill backdrop-blur transition hover:bg-oat disabled:opacity-35"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          <Undo2 className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">{copy.undoStepBtn}</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!canDoStep}
+          onClick={onDoStep}
+          title={`${copy.doStepBtn} (Left-Click / →)`}
+          className="pointer-events-auto absolute right-3.5 top-1/2 z-10 -translate-y-1/2 inline-flex items-center gap-1 rounded-2xl bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-pill transition hover:bg-sage-dark disabled:opacity-35"
+        >
+          <span className="hidden sm:inline">{copy.doStepBtn}</span>
+          <ChevronRight className="h-4 w-4" />
+        </button>
 
         {/* Editorial Parts & Layers Overlay Drawer */}
         {showLayersDrawer && (
@@ -619,7 +747,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
         )}
       </div>
 
-      {/* Bottom Exploded-View Slider & Part Chips */}
+      {/* Bottom Exploded-View Slider */}
       <div className="border-t border-sand/60 bg-oat/55 px-4 py-3.5">
         <div className="mb-1.5 flex items-center justify-between text-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-sage-dark">
@@ -637,29 +765,9 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           value={explodePct}
           onChange={(e) => onExplodePctChange(parseFloat(e.target.value))}
           aria-label="3D Exploded-View Slider"
-          className="h-2.5 w-full cursor-pointer appearance-none rounded-full bg-sand accent-sage"
+          style={{ accentColor: "#465C4B" }}
+          className="h-2.5 w-full cursor-pointer rounded-full bg-sand"
         />
-        <div className="mt-2.5 flex max-h-[76px] flex-wrap gap-1.5 overflow-y-auto">
-          {session.parts.map((part) => {
-            const selected = part.partId === activePartId;
-            return (
-              <button
-                key={part.partId}
-                type="button"
-                onClick={() => onSelectPart(part.partId)}
-                className={`rounded-xl px-2.5 py-1 text-[11px] font-semibold transition ${
-                  selected
-                    ? "bg-sage text-white shadow-pill"
-                    : part.isBrokenTarget
-                    ? "bg-clay-light text-clay-dark ring-1 ring-clay/40 hover:bg-clay hover:text-white"
-                    : "border border-sand bg-white text-taupe-dark hover:bg-ivory hover:text-ink"
-                }`}
-              >
-                {part.label[language]}
-              </button>
-            );
-          })}
-        </div>
       </div>
     </div>
   );

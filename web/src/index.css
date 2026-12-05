@@ -13,6 +13,27 @@ body,
   -webkit-font-smoothing: antialiased;
 }
 
+@keyframes tng-scan-line {
+  0% {
+    transform: translateY(0%);
+    opacity: 0.25;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(196px);
+    opacity: 0.25;
+  }
+}
+
+.animate-tng-scan {
+  animation: tng-scan-line 2.2s ease-in-out infinite;
+}
+
 /* Crisp warm-neutral scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

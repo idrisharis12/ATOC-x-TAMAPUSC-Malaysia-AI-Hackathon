@@ -33,6 +33,12 @@ export interface UiCopy {
   showAllCasesBtn: string;
   stepsHeading: string;
   stepManualStripLabel: string;
+  undoStepBtn: string;
+  doStepBtn: string;
+  backToScanBtn: string;
+  startPageQrTitle: string;
+  startPageQrDesc: string;
+  canvasClickHint: string;
   stepWord: string;
   explodeWord: string;
   completedWord: string;
@@ -115,6 +121,12 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     showAllCasesBtn: "All Guides",
     stepsHeading: "3D Step-by-Step Manual",
     stepManualStripLabel: "Tap a Step Number",
+    undoStepBtn: "Undo Step",
+    doStepBtn: "Do Step",
+    backToScanBtn: "Scan / Switch Guide",
+    startPageQrTitle: "Open on Phone (QR)",
+    startPageQrDesc: "Scan with your phone camera to snap parts or view this 3D manual on mobile.",
+    canvasClickHint: "Tap ← Undo / Do → or Right-Click (Undo) · Left-Click (Do)",
     stepWord: "Step",
     explodeWord: "Explode",
     completedWord: "done",
@@ -201,6 +213,12 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     showAllCasesBtn: "Semua Panduan",
     stepsHeading: "Manual 3D Langkah demi Langkah",
     stepManualStripLabel: "Tekan Nombor Langkah",
+    undoStepBtn: "Undur Langkah",
+    doStepBtn: "Buat Langkah",
+    backToScanBtn: "Imbas / Tukar Panduan",
+    startPageQrTitle: "Buka di Telefon (QR)",
+    startPageQrDesc: "Imbas dengan kamera telefon untuk tangkap foto atau lihat manual 3D di telefon.",
+    canvasClickHint: "Tekan ← Undur / Buat → atau Klik Kanan (Undur) · Klik Kiri (Buat)",
     stepWord: "Langkah",
     explodeWord: "Renggang",
     completedWord: "selesai",
@@ -287,6 +305,12 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     showAllCasesBtn: "全部指南",
     stepsHeading: "3D 分步组装与维修说明书",
     stepManualStripLabel: "点击步骤编号",
+    undoStepBtn: "撤销上一步",
+    doStepBtn: "执行下一步",
+    backToScanBtn: "返回扫描 / 切换",
+    startPageQrTitle: "手机扫码打开 (QR)",
+    startPageQrDesc: "使用手机相机扫码，随时在手机端拍照或查看 3D 组装说明书。",
+    canvasClickHint: "点击 ← 撤销 / 执行 →，或右键撤销 · 左键执行下一步",
     stepWord: "步骤",
     explodeWord: "展开",
     completedWord: "已完成",
