@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Box, Clock, Cpu, Film, Globe, Play, Square } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock, Cpu, Film, Globe, Play, Square } from "lucide-react";
 import { SEEDED_REPAIRS, matchRepairOffline } from "./data/repairs";
 import type { AnalyzeRepairResponse, LanguageCode, RepairSession } from "./types/repair";
 import { ExplodedViewer } from "./components/ExplodedViewer";
@@ -363,9 +363,11 @@ export default function App() {
               onClick={() => setPage("start")}
               className="flex items-center gap-2.5 text-left"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage text-white shadow-pill">
-                <Box className="h-5 w-5" />
-              </div>
+              <img
+                src="assets/logo-512.png"
+                alt="Pasang3D logo"
+                className="h-11 w-11 rounded-2xl shadow-pill object-cover"
+              />
               <h1 className="text-lg font-extrabold tracking-tight text-ink">Pasang3D</h1>
             </button>
           </div>
