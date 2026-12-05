@@ -3,6 +3,24 @@ import type { ActionIconType, LanguageCode } from "../types/repair";
 export interface UiCopy {
   tagline: string;
   billyQuickLaunch: string;
+  manualFlowTab: string;
+  repairFlowTab: string;
+  uploadManualLabel: string;
+  uploadManualHint: string;
+  manualExtracting: string;
+  manualReady: string;
+  manualProductLabel: string;
+  manualArticleLabel: string;
+  manualHardwareLabel: string;
+  manualStepPagesLabel: string;
+  manualUseInViewer: string;
+  playManualCta: string;
+  pauseManualCta: string;
+  recordStart: string;
+  recordStop: string;
+  recordingBadge: string;
+  videoExported: string;
+  videoUnsupported: string;
   apuTestStart: string;
   apuTestStop: string;
   liveBackend: string;
@@ -69,6 +87,24 @@ export interface UiCopy {
 
 export const UI_COPY: Record<LanguageCode, UiCopy> = {
   en: {
+    manualFlowTab: "Manual → 3D Video",
+    repairFlowTab: "Scan → Print Part",
+    uploadManualLabel: "Upload Assembly Manual (PDF)",
+    uploadManualHint: "We extract real parts & quantities, then play a 3D step-by-step video.",
+    manualExtracting: "Extracting parts from PDF…",
+    manualReady: "Manual extracted",
+    manualProductLabel: "Product",
+    manualArticleLabel: "Article",
+    manualHardwareLabel: "Hardware parts",
+    manualStepPagesLabel: "Step pages",
+    manualUseInViewer: "Open 3D Manual",
+    playManualCta: "▶ Play 3D Manual",
+    pauseManualCta: "⏸ Pause",
+    recordStart: "● Record Video",
+    recordStop: "■ Stop & Save .webm",
+    recordingBadge: "REC",
+    videoExported: "3D manual video saved (.webm)",
+    videoUnsupported: "Video recording is not supported in this browser",
     tagline: "Hi3D Model Splitting Exploded Guide & Printable Replacement Parts (MY)",
     billyQuickLaunch: "IKEA BILLY 14-Step Manual",
     apuTestStart: "APU Test",
@@ -141,6 +177,24 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     },
   },
   ms: {
+    manualFlowTab: "Manual → Video 3D",
+    repairFlowTab: "Imbas → Cetak Bahagian",
+    uploadManualLabel: "Muat Naik Manual Pemasangan (PDF)",
+    uploadManualHint: "Kami ekstrak bahagian & kuantiti sebenar, kemudian mainkan video 3D langkah demi langkah.",
+    manualExtracting: "Mengekstrak bahagian dari PDF…",
+    manualReady: "Manual diekstrak",
+    manualProductLabel: "Produk",
+    manualArticleLabel: "Artikel",
+    manualHardwareLabel: "Bahagian perkakasan",
+    manualStepPagesLabel: "Halaman langkah",
+    manualUseInViewer: "Buka Manual 3D",
+    playManualCta: "▶ Main Manual 3D",
+    pauseManualCta: "⏸ Jeda",
+    recordStart: "● Rakam Video",
+    recordStop: "■ Berhenti & Simpan .webm",
+    recordingBadge: "RAKAM",
+    videoExported: "Video manual 3D disimpan (.webm)",
+    videoUnsupported: "Rakaman video tidak disokong pelayar ini",
     tagline: "Panduan Letupan 3D Hi3D & Alat Ganti Bercetak 3D (Malaysia)",
     billyQuickLaunch: "Manual 14 Langkah BILLY",
     apuTestStart: "Ujian APU",
@@ -213,6 +267,24 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     },
   },
   zh: {
+    manualFlowTab: "说明书 → 3D 视频",
+    repairFlowTab: "扫描 → 打印零件",
+    uploadManualLabel: "上传安装说明书 (PDF)",
+    uploadManualHint: "我们提取真实零件与数量，然后播放逐步 3D 视频。",
+    manualExtracting: "正在从 PDF 提取零件…",
+    manualReady: "说明书已提取",
+    manualProductLabel: "产品",
+    manualArticleLabel: "货号",
+    manualHardwareLabel: "五金件",
+    manualStepPagesLabel: "步骤页数",
+    manualUseInViewer: "打开 3D 说明书",
+    playManualCta: "▶ 播放 3D 说明书",
+    pauseManualCta: "⏸ 暂停",
+    recordStart: "● 录制视频",
+    recordStop: "■ 停止并保存 .webm",
+    recordingBadge: "录制中",
+    videoExported: "3D 说明书视频已保存（.webm）",
+    videoUnsupported: "此浏览器不支持视频录制",
     tagline: "Hi3D 智能拆件 3D 爆炸图维修指南与可打印替换件（马来西亚）",
     billyQuickLaunch: "BILLY 书柜 14 步说明书",
     apuTestStart: "APU 测试",

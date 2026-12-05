@@ -122,6 +122,48 @@ def extract_steps(pages: list[list[str]]) -> list[dict]:
     return steps
 
 
+def extract_manual_reference(pdf: Path, hardware_page: int = 3) -> dict:
+    """Run the full extraction on a PDF path and return the reference dict.
+
+    Raises RuntimeError on unreadable PDF or missing poppler. Importable from
+    the backend (scripts/ is on sys.path via backend/server.py).
+    """
+    if shutil.which("pdftotext") is None:
+        raise RuntimeError("pdftotext (poppler-utils) is required for manual ingestion")
+    n = page_count(pdf)
+    if n == 0:
+        raise RuntimeError(f"could not read page count from {pdf}")
+
+    first_pages = pdftotext_pages(pdf, 1, min(4, n))
+    product_name = first_pages[0][0].strip() if first_pages and first_pages[0] else pdf.stem
+    article = None
+    for pl in first_pages:
+        article = article or extract_article_number(pl)
+
+    hardware_lines = pdftotext_pages(pdf, hardware_page, hardware_page)[0]
+    hardware = extract_hardware(hardware_lines)
+
+    body_pages = pdftotext_pages(pdf, hardware_page + 1, n)
+    body_pages = [p for p in body_pages if not any("Inter IKEA Systems" in l for l in p)]
+    steps = extract_steps(body_pages)
+
+    return {
+        "source": {
+            "product": product_name,
+            "articleNumber": article,
+            "pdf": pdf.name,
+            "pdfPages": n,
+            "extraction": "pdftotext text layer (poppler); no OCR",
+        },
+        "hardware": hardware,
+        "hardwareTotals": {
+            "distinctParts": len(hardware),
+            "totalPieces": sum(h["quantity"] for h in hardware),
+        },
+        "stepFlow": steps,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("pdf", type=Path)
@@ -140,42 +182,22 @@ def main() -> int:
         print(f"error: could not read page count from {args.pdf}", file=sys.stderr)
         return 2
 
-    first_pages = pdftotext_pages(args.pdf, 1, min(4, n))
-    product_name = first_pages[0][0].strip() if first_pages and first_pages[0] else args.pdf.stem
-    article = None
-    for pl in first_pages:
-        article = article or extract_article_number(pl)
-
-    hardware_lines = pdftotext_pages(args.pdf, args.hardware_page, args.hardware_page)[0]
-    hardware = extract_hardware(hardware_lines)
-
-    body_pages = pdftotext_pages(args.pdf, args.hardware_page + 1, n)
-    # drop trailing legal/copyright page
-    body_pages = [p for p in body_pages if not any("Inter IKEA Systems" in l for l in p)]
-    steps = extract_steps(body_pages)
-
-    result = {
-        "source": {
-            "product": product_name,
-            "articleNumber": article,
-            "pdf": str(args.pdf.relative_to(args.out.parent.parent.parent)) if args.out.parent.parent.parent in args.pdf.parents else args.pdf.name,
-            "pdfPages": n,
-            "extraction": "pdftotext text layer (poppler); no OCR",
-            "retrieved": "2026-12-05",
-        },
-        "hardware": hardware,
-        "hardwareTotals": {"distinctParts": len(hardware), "totalPieces": sum(h["quantity"] for h in hardware)},
-        "stepFlow": steps,
-        "notes": [
-            "Quantities pair positionally with part numbers on the hardware page; verify against pages/<product>-<NN>.png renders.",
-            "stepMarks are numerals detected in page text — IKEA numbering restarts per drawer/module, so use rendered pages as ground truth.",
-            "Part numbers are IKEA global article codes; they match the partCode fields used in web/public/cache/repairs/manifest.json.",
-        ],
-    }
+    result = extract_manual_reference(args.pdf, args.hardware_page)
+    result["source"]["pdf"] = (
+        str(args.pdf.relative_to(args.out.parent.parent.parent))
+        if args.out.parent.parent.parent in args.pdf.parents
+        else args.pdf.name
+    )
+    result["retrieved"] = "2026-12-05"
+    result["notes"] = [
+        "Quantities pair positionally with part numbers on the hardware page; verify against pages/<product>-<NN>.png renders.",
+        "stepMarks are numerals detected in page text — IKEA numbering restarts per drawer/module, so use rendered pages as ground truth.",
+        "Part numbers are IKEA global article codes; they match the partCode fields used in web/public/cache/repairs/manifest.json.",
+    ]
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {args.out}: {len(hardware)} hardware parts, {len(steps)} step pages")
+    print(f"wrote {args.out}: {len(result['hardware'])} hardware parts, {len(result['stepFlow'])} step pages")
 
     if args.render_pages:
         pages_dir = args.out.parent / "pages"

@@ -29,11 +29,26 @@ if REPO_ROOT not in sys.path:
 
 import base64
 import binascii
+import tempfile
 
 from backend.asset_cache import AssetCache, sanitize_segment
 from backend.hi3d_client import Hi3DError
 from backend.pipeline import JOBS, hi3d_mode, make_client, start_generate_job, start_split_job
 from backend.repair_analyzer import analyze_repair_input, load_manifest
+from scripts.extract_ikea_manual import extract_manual_reference
+
+
+def extract_manual_from_bytes(pdf_bytes: bytes, hardware_page: int = 3) -> dict[str, Any]:
+    """Persist uploaded PDF bytes to a temp file and run the IKEA-manual extractor.
+
+    Returns the structured reference (product, article number, hardware list,
+    step flow). Raises ValueError for bad input, RuntimeError for extraction
+    failures (missing poppler, unreadable PDF).
+    """
+    with tempfile.TemporaryDirectory(prefix="pasang3d-manual-") as tmpdir:
+        pdf_path = Path(tmpdir) / "uploaded.pdf"
+        pdf_path.write_bytes(pdf_bytes)
+        return extract_manual_reference(pdf_path, hardware_page=hardware_page)
 
 
 def decode_base64_payload(value: Any, field: str) -> bytes:
@@ -177,6 +192,25 @@ class Pasang3DRequestHandler(BaseHTTPRequestHandler):
             body = self._read_json_body()
         except ValueError as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            return
+
+        if path == "/api/manual/extract":
+            # Flow 1: upload an assembly-instruction PDF -> structured 3D reference
+            try:
+                pdf_bytes = decode_base64_payload(body.get("pdfBase64"), "pdfBase64")
+                if len(pdf_bytes) > 15 * 1024 * 1024:
+                    raise ValueError("pdfBase64 exceeds the 15 MB limit")
+                if not pdf_bytes.startswith(b"%PDF"):
+                    raise ValueError("pdfBase64 is not a PDF document")
+                hardware_page = int(body.get("hardwarePage", 3) or 3)
+                result = extract_manual_from_bytes(pdf_bytes, hardware_page)
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc), "code": "bad_request"})
+                return
+            except RuntimeError as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc), "code": "extraction_failed"})
+                return
+            self._send_json(HTTPStatus.OK, result)
             return
 
         if path == "/api/analyze-repair":
