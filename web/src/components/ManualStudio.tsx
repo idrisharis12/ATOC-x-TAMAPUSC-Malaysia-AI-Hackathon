@@ -69,12 +69,12 @@ export const ManualStudio: React.FC<ManualStudioProps> = ({
   };
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-      <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
-        <BookOpen className="h-4 w-4 text-orange-400" />
+    <section className="rounded-2xl border border-sand/80 bg-white p-4">
+      <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
+        <BookOpen className="h-4 w-4 text-clay" />
         {copy.uploadManualLabel}
       </h2>
-      <p className="mb-3 text-xs text-slate-400">{copy.uploadManualHint}</p>
+      <p className="mb-3 text-xs text-taupe">{copy.uploadManualHint}</p>
 
       <input
         ref={fileInputRef}
@@ -90,43 +90,43 @@ export const ManualStudio: React.FC<ManualStudioProps> = ({
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={isExtracting}
-        className="inline-flex items-center gap-2 rounded-lg border border-dashed border-slate-600 bg-slate-950 px-4 py-3 text-xs text-slate-200 transition hover:border-orange-500 hover:text-white disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-lg border border-dashed border-sand bg-oat px-4 py-3 text-xs text-slate-200 transition hover:border-clay hover:text-ink disabled:opacity-60"
       >
         {isExtracting ? (
-          <Loader2 className="h-4 w-4 animate-spin text-orange-400" />
+          <Loader2 className="h-4 w-4 animate-spin text-clay" />
         ) : (
-          <FileUp className="h-4 w-4 text-orange-400" />
+          <FileUp className="h-4 w-4 text-clay" />
         )}
         <span className="font-semibold">{fileName || copy.uploadManualLabel}</span>
       </button>
 
       {isExtracting && (
-        <p className="mt-2 text-xs text-orange-300">{copy.manualExtracting}</p>
+        <p className="mt-2 text-xs text-clay-dark">{copy.manualExtracting}</p>
       )}
 
       {extracted && (
-        <div className="mt-3 rounded-xl border border-emerald-700/50 bg-emerald-500/10 p-3">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+        <div className="mt-3 rounded-xl border border-sage/60 bg-sage-light p-3">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-sage-dark">
             <Film className="h-3.5 w-3.5" />
             {copy.manualReady}: <span className="font-mono">{extracted.source.product}</span>
           </p>
-          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-slate-300 sm:grid-cols-4">
+          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-taupe-dark sm:grid-cols-4">
             <div>
-              <dt className="text-slate-500">{copy.manualArticleLabel}</dt>
+              <dt className="text-taupe">{copy.manualArticleLabel}</dt>
               <dd className="font-mono">{extracted.source.articleNumber ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">{copy.manualHardwareLabel}</dt>
+              <dt className="text-taupe">{copy.manualHardwareLabel}</dt>
               <dd className="font-mono">
                 {extracted.hardwareTotals.distinctParts} · {extracted.hardwareTotals.totalPieces} pcs
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">{copy.manualStepPagesLabel}</dt>
+              <dt className="text-taupe">{copy.manualStepPagesLabel}</dt>
               <dd className="font-mono">{extracted.stepFlow.length}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">PDF</dt>
+              <dt className="text-taupe">PDF</dt>
               <dd className="font-mono">{extracted.source.pdfPages} pages</dd>
             </div>
           </dl>
@@ -134,7 +134,7 @@ export const ManualStudio: React.FC<ManualStudioProps> = ({
             {extracted.hardware.map((h) => (
               <li
                 key={h.partNumber}
-                className="rounded bg-slate-900/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-300 ring-1 ring-slate-700"
+                className="rounded bg-oat px-1.5 py-0.5 font-mono text-[10px] text-taupe-dark ring-1 ring-sand"
               >
                 {h.partNumber} ×{h.quantity}
               </li>
@@ -143,7 +143,7 @@ export const ManualStudio: React.FC<ManualStudioProps> = ({
           <button
             type="button"
             onClick={() => onManualExtracted(extracted)}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-orange-400"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-sage px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-sage-dark"
           >
             <Play className="h-3.5 w-3.5" />
             {copy.manualUseInViewer}

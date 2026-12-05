@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { Eye, EyeOff, Focus, Layers, RefreshCw, RotateCcw, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Focus, Layers, RefreshCw, RotateCcw, Undo2, X } from "lucide-react";
 import type { LanguageCode, RepairSession } from "../types/repair";
 import { computeAutoExplosionVector, computePartOffset } from "../lib/explosionMath";
-import { buildAssemblyForSession } from "../lib/proceduralAssemblies";
+import { buildProceduralAssembly } from "../lib/proceduralAssemblies";
 import { exportObjectToBinarySTL, triggerBinaryDownload } from "../lib/stlExport";
 import { UI_COPY } from "../lib/i18n";
 
@@ -15,13 +15,17 @@ interface ExplodedViewerProps {
   session: RepairSession;
   language: LanguageCode;
   currentStepNumber: number;
+  totalSteps: number;
+  canUndoStep: boolean;
+  canDoStep: boolean;
+  onUndoStep: () => void;
+  onDoStep: () => void;
   explodePct: number;
   onExplodePctChange: (pct: number) => void;
   activePartId: string;
   onSelectPart: (partId: string) => void;
   onRegisterStlExporter: (fn: (partId: string, filename: string) => boolean) => void;
   onRegisterCanvasGetter?: (getCanvas: () => HTMLCanvasElement | null) => void;
-  simpleMode?: boolean;
 }
 
 interface PartEntry {
@@ -46,16 +50,19 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   session,
   language,
   currentStepNumber,
+  totalSteps,
+  canUndoStep,
+  canDoStep,
+  onUndoStep,
+  onDoStep,
   explodePct,
   onExplodePctChange,
   activePartId,
   onSelectPart,
   onRegisterStlExporter,
   onRegisterCanvasGetter,
-  simpleMode = false,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const hasProgressiveSteps = session.parts.some((p) => p.introducedAtStep !== undefined);
 
   const [ghostOthers, setGhostOthers] = useState(true);
@@ -69,7 +76,6 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
 
   const copy = UI_COPY[language];
 
-  // Reset per-session viewer states when switching models
   useEffect(() => {
     setStepByStepBuild(session.parts.some((p) => p.introducedAtStep !== undefined));
     setIsolateSelected(false);
@@ -87,6 +93,8 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   const hiddenIdsRef = useRef<Set<string>>(new Set(hiddenPartIds));
   const autoSpinRef = useRef(autoSpin);
   const onSelectPartRef = useRef(onSelectPart);
+  const onUndoStepRef = useRef(onUndoStep);
+  const onDoStepRef = useRef(onDoStep);
 
   explodeRef.current = explodePct;
   activePartRef.current = activePartId;
@@ -97,10 +105,13 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   hiddenIdsRef.current = new Set(hiddenPartIds);
   autoSpinRef.current = autoSpin;
   onSelectPartRef.current = onSelectPart;
+  onUndoStepRef.current = onUndoStep;
+  onDoStepRef.current = onDoStep;
 
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const partsMapRef = useRef<Map<string, PartEntry>>(new Map());
+  const floatingLabelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     onRegisterStlExporter((partId: string, filename: string) => {
@@ -116,11 +127,12 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
+    // Pure white studio cyclorama so tactile product materials pop clearly
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#020617");
+    scene.background = new THREE.Color("#ffffff");
 
     const width = container.clientWidth || 640;
-    const height = container.clientHeight || 440;
+    const height = container.clientHeight || 460;
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(...CAMERA_PRESETS.iso);
     cameraRef.current = camera;
@@ -129,11 +141,11 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
-    rendererRef.current = renderer;
     if (onRegisterCanvasGetter) {
-      onRegisterCanvasGetter(() => rendererRef.current?.domElement ?? null);
+      onRegisterCanvasGetter(() => renderer.domElement);
     }
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -143,18 +155,25 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     controls.maxDistance = 13;
     controlsRef.current = controls;
 
-    // Studio three-point lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(5, 7, 5);
+    // Warm gallery studio lighting
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xeae4d8, 0.96);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.38);
+    keyLight.position.set(5, 8, 6);
     keyLight.castShadow = true;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
-    rimLight.position.set(-5, 3, -4);
+    const fillLight = new THREE.DirectionalLight(0xf6f3ec, 0.65);
+    fillLight.position.set(-5, 4, 4);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xeef2ee, 0.55);
+    rimLight.position.set(-4, 4, -5);
     scene.add(rimLight);
 
-    const grid = new THREE.GridHelper(10, 20, 0x334155, 0x1e293b);
+    // Subtle Sand / Oat architectural ground grid
+    const grid = new THREE.GridHelper(10, 20, 0xd8cfc0, 0xeae4d8);
     grid.position.y = -1.45;
     scene.add(grid);
 
@@ -165,9 +184,9 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
       new THREE.Vector3(0, 1, 0),
       new THREE.Vector3(0, 0, 0),
       0.85,
-      0xf97316,
-      0.2,
-      0.13
+      0xb28369,
+      0.22,
+      0.14
     );
     arrowHelper.visible = false;
     scene.add(arrowHelper);
@@ -232,7 +251,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     };
 
     let cancelled = false;
-    const procedural = buildAssemblyForSession(session as Parameters<typeof buildAssemblyForSession>[0]);
+    const procedural = buildProceduralAssembly(session.id);
     registerAssembly(procedural);
     setAssetSource("procedural");
 
@@ -262,8 +281,30 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    let downInfo: { x: number; y: number; button: number } | null = null;
 
     const handlePointerDown = (event: PointerEvent) => {
+      downInfo = { x: event.clientX, y: event.clientY, button: event.button };
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      if (!downInfo) return;
+      const dx = event.clientX - downInfo.x;
+      const dy = event.clientY - downInfo.y;
+      const btn = downInfo.button;
+      downInfo = null;
+
+      // Ignore drags (orbit / pan) — only treat clean clicks/taps (<6px) as step or part selection
+      if (Math.hypot(dx, dy) > 6) return;
+
+      // Right-click on 3D canvas = Undo furniture step
+      if (btn === 2) {
+        onUndoStepRef.current();
+        return;
+      }
+
+      if (btn !== 0) return;
+
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -281,14 +322,24 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
         if (hitPartId) {
           onSelectPartRef.current(hitPartId);
         }
+      } else {
+        // Left-click on white studio backdrop = Do next furniture step
+        onDoStepRef.current();
       }
     };
+
+    const handleContextMenu = (event: MouseEvent) => {
+      event.preventDefault();
+    };
+
     renderer.domElement.addEventListener("pointerdown", handlePointerDown);
+    renderer.domElement.addEventListener("pointerup", handlePointerUp);
+    renderer.domElement.addEventListener("contextmenu", handleContextMenu);
 
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || 640;
-      const h = container.clientHeight || 440;
+      const h = container.clientHeight || 460;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -298,6 +349,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     const targetVec = new THREE.Vector3();
     const desiredFocus = new THREE.Vector3();
     const partWorldCenter = new THREE.Vector3();
+    const projectedPos = new THREE.Vector3();
     const tempBox = new THREE.Box3();
     let frameId = 0;
 
@@ -342,14 +394,14 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
             const std = m as THREE.MeshStandardMaterial;
             const baseOp = entry.originalOpacity.get(m) ?? 1;
             if (isActive) {
-              std.opacity = Math.max(baseOp, 0.96);
+              std.opacity = Math.max(baseOp, 0.98);
               std.transparent = std.opacity < 0.99;
               if (std.emissive) {
-                std.emissive.setHex(0x6b2806);
-                std.emissiveIntensity = 0.72;
+                std.emissive.setHex(0xb28369);
+                std.emissiveIntensity = 0.28;
               }
             } else {
-              std.opacity = ghost ? 0.25 : baseOp;
+              std.opacity = ghost ? 0.28 : baseOp;
               std.transparent = ghost || baseOp < 0.99;
               if (std.emissive) {
                 std.emissive.setHex(0x000000);
@@ -385,6 +437,27 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
       controls.target.lerp(desiredFocus, 0.06);
       controls.update();
       renderer.render(scene, camera);
+
+      // Update live 3D-tracked floating part callout label position
+      const labelEl = floatingLabelRef.current;
+      if (labelEl) {
+        if (foundActive) {
+          projectedPos.copy(partWorldCenter).project(camera);
+          const inFront = projectedPos.z >= -1 && projectedPos.z <= 1;
+          if (inFront) {
+            const cw = renderer.domElement.clientWidth || width;
+            const ch = renderer.domElement.clientHeight || height;
+            const sx = Math.max(88, Math.min(cw - 88, (projectedPos.x * 0.5 + 0.5) * cw));
+            const sy = Math.max(58, Math.min(ch - 48, (-projectedPos.y * 0.5 + 0.5) * ch));
+            labelEl.style.opacity = "1";
+            labelEl.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -135%)`;
+          } else {
+            labelEl.style.opacity = "0";
+          }
+        } else {
+          labelEl.style.opacity = "0";
+        }
+      }
     };
 
     animate();
@@ -394,6 +467,8 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
+      renderer.domElement.removeEventListener("pointerup", handlePointerUp);
+      renderer.domElement.removeEventListener("contextmenu", handleContextMenu);
       controls.dispose();
       renderer.dispose();
     };
@@ -424,19 +499,18 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   };
 
   return (
-    <div className="relative flex h-full min-h-[460px] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
-      {/* Top Viewer Toolbar (hidden in simpleMode: elderly-friendly UI) */}
-      {!simpleMode && (
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/80 px-3.5 py-2 text-xs">
+    <div className="relative flex h-full min-h-[480px] flex-col overflow-hidden rounded-3xl border border-sand/80 bg-white shadow-editorial">
+      {/* Top Viewer Toolbar (Editorial Ivory & Sage) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand/60 bg-ivory/80 px-4 py-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full bg-orange-500/15 px-2.5 py-0.5 font-medium text-orange-300 ring-1 ring-orange-500/30">
-            {assetSource === "glb" ? "Hi3D Split .GLB" : "3D Split CAD"}
+          <span className="inline-flex items-center rounded-full bg-sage px-3 py-0.5 text-[11px] font-bold tracking-wide text-white shadow-sm">
+            {assetSource === "glb" ? "HI3D SPLIT .GLB" : "3D STUDIO"}
           </span>
           {activePart && (
-            <span className="font-medium text-slate-200">
+            <span className="font-semibold text-ink">
               {activePart.label[language]}{" "}
               {activePart.partCode && (
-                <span className="ml-1 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-orange-300">
+                <span className="ml-1 rounded-md bg-oat px-1.5 py-0.5 font-mono text-[10px] font-bold text-taupe-dark ring-1 ring-sand">
                   {activePart.partCode} {activePart.quantity ? `· ${activePart.quantity}` : ""}
                 </span>
               )}
@@ -449,10 +523,10 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
             <button
               type="button"
               onClick={() => setStepByStepBuild((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium transition ${
+              className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-semibold transition ${
                 stepByStepBuild
-                  ? "bg-orange-500/20 text-orange-300 ring-1 ring-orange-500/40"
-                  : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  ? "bg-sage text-white shadow-pill"
+                  : "border border-sand bg-white text-taupe-dark hover:bg-oat"
               }`}
             >
               {stepByStepBuild ? copy.viewerBuildMode : copy.viewerFullMode}
@@ -461,10 +535,10 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           <button
             type="button"
             onClick={() => setIsolateSelected((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-semibold transition ${
               isolateSelected
-                ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "bg-clay text-white shadow-pill"
+                : "border border-sand bg-white text-taupe-dark hover:bg-oat"
             }`}
           >
             <Focus className="h-3.5 w-3.5" />
@@ -473,10 +547,10 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           <button
             type="button"
             onClick={() => setGhostOthers((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-semibold transition ${
               ghostOthers
-                ? "bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "bg-sage text-white shadow-pill"
+                : "border border-sand bg-white text-taupe-dark hover:bg-oat"
             }`}
           >
             {ghostOthers ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
@@ -485,10 +559,10 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           <button
             type="button"
             onClick={() => setShowLayersDrawer((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-semibold transition ${
               showLayersDrawer
-                ? "bg-violet-500/25 text-violet-200 ring-1 ring-violet-500/50"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "bg-ink text-ivory shadow-pill"
+                : "border border-sand bg-white text-taupe-dark hover:bg-oat"
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
@@ -497,10 +571,10 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           <button
             type="button"
             onClick={() => setAutoSpin((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-semibold transition ${
               autoSpin
-                ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "bg-sage text-white shadow-pill"
+                : "border border-sand bg-white text-taupe-dark hover:bg-oat"
             }`}
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -509,55 +583,109 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           <button
             type="button"
             onClick={() => applyCameraPreset("iso")}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2 py-1 font-medium text-slate-300 transition hover:bg-slate-700"
+            className="inline-flex items-center gap-1 rounded-xl border border-sand bg-white px-2.5 py-1.5 font-semibold text-taupe-dark transition hover:bg-oat"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {copy.viewerReset}
           </button>
         </div>
       </div>
-      )}
 
-      {/* 3D Canvas + Floating Camera Presets & Anatomi-360-Inspired Layer Drawer */}
-      <div className="relative flex-1">
-        <div ref={mountRef} className="h-full min-h-[340px] w-full cursor-grab active:cursor-grabbing" />
+      {/* Pure White 3D Canvas + Floating 3D Part Callout Label & Controls */}
+      <div className="relative flex-1 bg-white">
+        <div ref={mountRef} className="h-full min-h-[380px] w-full cursor-grab active:cursor-grabbing" />
 
-        {/* Camera Angle Pill Bar — hidden in simpleMode */}
-        {!simpleMode && (
-        <div className="pointer-events-auto absolute left-3 top-3 flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-950/80 p-1 backdrop-blur">
+        {/* Live 3D-Tracked Callout Label pointing to the active item being assembled */}
+        {activePart && (
+          <div
+            ref={floatingLabelRef}
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute left-0 top-0 z-10 transition-opacity duration-150"
+          >
+            <div className="flex items-center gap-2 rounded-2xl border border-sage bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur">
+              <span
+                className="h-3 w-3 shrink-0 rounded-full ring-2 ring-sage/30"
+                style={{ backgroundColor: activePart.color || "#9A5B3D" }}
+              />
+              <div className="whitespace-nowrap">
+                <div className="text-[11px] font-extrabold leading-tight text-ink">
+                  {activePart.label[language]}
+                </div>
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-sage-dark">
+                  {activePart.quantity && <span>{activePart.quantity}</span>}
+                  {activePart.partCode && <span>· {activePart.partCode}</span>}
+                  <span className="uppercase text-taupe">({activePart.jointType})</span>
+                </div>
+              </div>
+            </div>
+            <div className="mx-auto h-3 w-0.5 bg-sage" />
+            <div className="mx-auto h-2 w-2 rounded-full border-2 border-white bg-sage shadow" />
+          </div>
+        )}
+
+        {/* Camera Angle Pill Bar */}
+        <div className="pointer-events-auto absolute left-3.5 top-3.5 flex items-center gap-1 rounded-2xl border border-sand/80 bg-ivory/95 p-1 shadow-pill backdrop-blur">
           {(["iso", "front", "back", "side", "top"] as CameraPreset[]).map((preset) => (
             <button
               key={preset}
               type="button"
               onClick={() => applyCameraPreset(preset)}
-              className={`rounded-lg px-2 py-1 text-[10px] font-semibold transition ${
+              className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${
                 activePreset === preset
-                  ? "bg-orange-500 text-slate-950"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  ? "bg-sage text-white shadow-sm"
+                  : "text-taupe-dark hover:bg-oat hover:text-ink"
               }`}
             >
               {presetLabels[preset]}
             </button>
           ))}
         </div>
-        )}
 
-        {/* Anatomi-360-Inspired Parts & Layers Overlay Drawer */}
+        {/* Floating Step Badge (Top-Right) */}
+        <div className="pointer-events-none absolute right-3.5 top-3.5 rounded-2xl border border-sand/80 bg-ivory/95 px-3 py-1.5 font-mono text-xs font-bold text-ink shadow-pill backdrop-blur">
+          {copy.stepWord} {currentStepNumber} / {totalSteps}
+        </div>
+
+        {/* Tactile Left (Undo Step) & Right (Do Step) Tap Controls on 3D Canvas */}
+        <button
+          type="button"
+          disabled={!canUndoStep}
+          onClick={onUndoStep}
+          title={`${copy.undoStepBtn} (Right-Click / ←)`}
+          className="pointer-events-auto absolute left-3.5 top-1/2 z-10 -translate-y-1/2 inline-flex items-center gap-1 rounded-2xl border border-sand bg-ivory/95 px-3 py-2.5 text-xs font-bold text-ink shadow-pill backdrop-blur transition hover:bg-oat disabled:opacity-35"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          <Undo2 className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">{copy.undoStepBtn}</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!canDoStep}
+          onClick={onDoStep}
+          title={`${copy.doStepBtn} (Left-Click / →)`}
+          className="pointer-events-auto absolute right-3.5 top-1/2 z-10 -translate-y-1/2 inline-flex items-center gap-1 rounded-2xl bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-pill transition hover:bg-sage-dark disabled:opacity-35"
+        >
+          <span className="hidden sm:inline">{copy.doStepBtn}</span>
+          <ChevronRight className="h-4 w-4" />
+        </button>
+
+        {/* Editorial Parts & Layers Overlay Drawer */}
         {showLayersDrawer && (
-          <div className="absolute bottom-3 left-3 right-3 z-20 max-h-[250px] overflow-hidden rounded-2xl border border-slate-700 bg-slate-950/92 shadow-2xl backdrop-blur">
-            <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-2">
+          <div className="absolute bottom-3.5 left-3.5 right-3.5 z-20 max-h-[260px] overflow-hidden rounded-3xl border border-sand bg-white/95 shadow-2xl backdrop-blur">
+            <div className="flex items-center justify-between border-b border-sand/60 bg-ivory px-4 py-2.5">
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wide text-slate-100">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-sage-dark">
                   {copy.viewerLayersTitle}
                 </h4>
-                <p className="text-[10px] text-slate-400">{copy.viewerLayersHint}</p>
+                <p className="text-[11px] text-taupe-dark">{copy.viewerLayersHint}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 {hiddenPartIds.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setHiddenPartIds([])}
-                    className="rounded-md bg-slate-800 px-2 py-1 text-[10px] font-semibold text-emerald-300 hover:bg-slate-700"
+                    className="rounded-xl bg-sage-light px-2.5 py-1 text-[11px] font-bold text-sage-dark ring-1 ring-sage/30 hover:bg-sage hover:text-white"
                   >
                     {copy.viewerShowAllLayers}
                   </button>
@@ -566,53 +694,51 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
                   type="button"
                   onClick={() => setShowLayersDrawer(false)}
                   aria-label="Close parts drawer"
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                  className="rounded-xl p-1 text-taupe-dark hover:bg-oat hover:text-ink"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
-            <div className="max-h-[190px] divide-y divide-slate-800/80 overflow-y-auto">
+            <div className="max-h-[190px] divide-y divide-oat overflow-y-auto">
               {session.parts.map((part) => {
                 const isSelected = part.partId === activePartId;
                 const isHidden = hiddenPartIds.includes(part.partId);
                 return (
                   <div
                     key={part.partId}
-                    className={`flex items-center justify-between gap-2 px-3.5 py-2 text-xs transition ${
-                      isSelected ? "bg-orange-500/15" : "hover:bg-slate-900/80"
+                    className={`flex items-center justify-between gap-2 px-4 py-2 text-xs transition ${
+                      isSelected ? "bg-sage-light" : "hover:bg-ivory/70"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => onSelectPart(part.partId)}
-                      className="flex flex-1 items-center gap-2 text-left"
+                      className="flex flex-1 items-center gap-2.5 text-left"
                     >
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/25"
-                        style={{ backgroundColor: part.color || "#f97316" }}
+                        className="h-3 w-3 shrink-0 rounded-full ring-1 ring-sand"
+                        style={{ backgroundColor: part.color || "#B28369" }}
                       />
-                      <span className={`font-medium ${isHidden ? "text-slate-500 line-through" : "text-slate-200"}`}>
+                      <span className={`font-semibold ${isHidden ? "text-taupe line-through" : "text-ink"}`}>
                         {part.label[language]}
                       </span>
                       {part.partCode && (
-                        <span className="font-mono text-[10px] text-slate-400">
-                          {part.partCode}
-                        </span>
+                        <span className="font-mono text-[10px] text-taupe">{part.partCode}</span>
                       )}
                     </button>
                     <div className="flex items-center gap-2">
                       {part.quantity && (
-                        <span className="font-mono text-[10px] text-slate-400">{part.quantity}</span>
+                        <span className="font-mono text-[10px] font-semibold text-taupe-dark">{part.quantity}</span>
                       )}
                       <button
                         type="button"
                         onClick={() => togglePartVisibility(part.partId)}
                         aria-label={`Toggle visibility for ${part.partId}`}
-                        className={`rounded-md p-1 transition ${
+                        className={`rounded-xl p-1.5 transition ${
                           isHidden
-                            ? "bg-slate-900 text-slate-600 hover:text-slate-300"
-                            : "bg-slate-800 text-sky-300 hover:bg-slate-700"
+                            ? "bg-oat text-taupe hover:text-ink"
+                            : "bg-sage-light text-sage-dark hover:bg-sage hover:text-white"
                         }`}
                       >
                         {isHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -626,14 +752,13 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
         )}
       </div>
 
-      {/* Bottom Exploded-View Slider & Part Chips — hidden in simpleMode (auto-animated instead) */}
-      {!simpleMode && (
-      <div className="border-t border-slate-800 bg-slate-900/90 px-4 py-3">
+      {/* Bottom Exploded-View Slider */}
+      <div className="border-t border-sand/60 bg-oat/55 px-4 py-3.5">
         <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="font-semibold uppercase tracking-wide text-slate-300">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-sage-dark">
             {copy.viewerExpandLabel}
           </span>
-          <span className="font-mono font-semibold text-orange-400">
+          <span className="rounded-lg bg-white px-2 py-0.5 font-mono font-bold text-ink ring-1 ring-sand">
             {Math.round(explodePct * 100)}%
           </span>
         </div>
@@ -645,42 +770,10 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
           value={explodePct}
           onChange={(e) => onExplodePctChange(parseFloat(e.target.value))}
           aria-label="3D Exploded-View Slider"
-          className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-orange-500"
+          style={{ accentColor: "#465C4B" }}
+          className="h-2.5 w-full cursor-pointer rounded-full bg-sand"
         />
-        <div className="mt-2 flex max-h-[68px] flex-wrap gap-1.5 overflow-y-auto">
-          {session.parts.map((part) => {
-            const selected = part.partId === activePartId;
-            return (
-              <button
-                key={part.partId}
-                type="button"
-                onClick={() => onSelectPart(part.partId)}
-                className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
-                  selected
-                    ? "bg-orange-500 text-slate-950"
-                    : part.isBrokenTarget
-                    ? "bg-orange-500/15 text-orange-300 ring-1 ring-orange-500/40 hover:bg-orange-500/25"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                }`}
-              >
-                {part.label[language]}
-              </button>
-            );
-          })}
-        </div>
       </div>
-      )}
-
-      {/* simpleMode: big friendly floating label for the current part */}
-      {simpleMode && activePart && (
-        <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-slate-950/85 px-4 py-2 text-sm font-bold text-white shadow-lg backdrop-blur">
-          <span
-            className="mr-2 inline-block h-3 w-3 rounded-full ring-2 ring-white/40 align-middle"
-            style={{ backgroundColor: activePart.color || "#f97316" }}
-          />
-          {activePart.label[language]}
-        </div>
-      )}
     </div>
   );
 };
