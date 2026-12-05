@@ -1,5 +1,7 @@
 import type { ActionIconType, LanguageCode } from "../types/repair";
 
+export type StudioIntent = "repair" | "assembly";
+
 export interface UiCopy {
   tagline: string;
   billyQuickLaunch: string;
@@ -7,14 +9,28 @@ export interface UiCopy {
   apuTestStop: string;
   liveBackend: string;
   instantCache: string;
+  intentPrompt: string;
+  intentRepairTitle: string;
+  intentRepairDesc: string;
+  intentAssemblyTitle: string;
+  intentAssemblyDesc: string;
   scannerHeading: string;
+  scannerSubtitle: string;
   queryPlaceholder: string;
   codePlaceholder: string;
+  openCameraCta: string;
   uploadPhoto: string;
+  cameraModalTitle: string;
+  cameraModalHint: string;
+  cameraSnapBtn: string;
+  cameraRetakeBtn: string;
+  cameraUseAndSendBtn: string;
+  cameraUnavailableFallback: string;
   removePhotoAria: string;
   analyzing: string;
   identifyCta: string;
   verifiedCasesHeading: string;
+  showAllCasesBtn: string;
   stepsHeading: string;
   stepManualStripLabel: string;
   stepWord: string;
@@ -69,30 +85,44 @@ export interface UiCopy {
 
 export const UI_COPY: Record<LanguageCode, UiCopy> = {
   en: {
-    tagline: "Hi3D Model Splitting Exploded Guide & Printable Replacement Parts (MY)",
+    tagline: "See the part. Understand the step.",
     billyQuickLaunch: "IKEA BILLY 14-Step Manual",
     apuTestStart: "APU Test",
     apuTestStop: "Stop",
     liveBackend: "Live Backend API",
     instantCache: "Instant Verified Cache",
-    scannerHeading: "Scan Appliance / Error Code",
+    intentPrompt: "Step 1 · What would you like to do?",
+    intentRepairTitle: "Fix Something Broken",
+    intentRepairDesc: "Snap a broken clip, fan, or appliance & print the spare part",
+    intentAssemblyTitle: "Assembly Manual",
+    intentAssemblyDesc: "Follow a 3D Step 1, 2, 3... furniture build manual",
+    scannerHeading: "Step 2 · Snap Photo or Send Manual",
+    scannerSubtitle: "Use your camera to snap a broken part or paper manual, or upload a photo/PDF",
     queryPlaceholder: "e.g. Panasonic fridge clip, Khind fan...",
     codePlaceholder: "Code (E-CLIP / SF-TILT)",
-    uploadPhoto: "Upload broken part photo",
+    openCameraCta: "Snap with Camera",
+    uploadPhoto: "Upload photo / manual",
+    cameraModalTitle: "Snap Part or Paper Manual",
+    cameraModalHint: "Point your camera at the broken part, furniture box, or IKEA manual page.",
+    cameraSnapBtn: "Take Photo",
+    cameraRetakeBtn: "Retake",
+    cameraUseAndSendBtn: "Send to 3D Manual",
+    cameraUnavailableFallback: "Camera access is unavailable or blocked. Use 'Upload photo / manual' to pick a picture from your device.",
     removePhotoAria: "Remove uploaded photo",
     analyzing: "Analyzing...",
     identifyCta: "Identify & Explode 3D",
-    verifiedCasesHeading: "Verified Malaysian Demo Cases (Instant Cache)",
-    stepsHeading: "Zero-Language-Barrier Repair Steps",
-    stepManualStripLabel: "Jump to Manual Step",
+    verifiedCasesHeading: "Quick-Start Verified Guides",
+    showAllCasesBtn: "All Guides",
+    stepsHeading: "3D Step-by-Step Manual",
+    stepManualStripLabel: "Tap a Step Number",
     stepWord: "Step",
     explodeWord: "Explode",
     completedWord: "done",
     markStepDoneAria: "Toggle step completed",
     prevStepAria: "Previous step",
     nextStepAria: "Next step",
-    keyboardHint: "Tip: Tap Step 1–N, use ← / → keys, or click any 3D part",
-    badgePartsOnDemand: "Repair3D Parts-on-Demand",
+    keyboardHint: "Tip: Tap 1–N above, press ← / →, or click any 3D part",
+    badgePartsOnDemand: "Printable Spare Part",
     savePrefix: "Save",
     printCostLabel: "3D Print Cost",
     oemReplaceLabel: "OEM Replace",
@@ -141,30 +171,44 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     },
   },
   ms: {
-    tagline: "Panduan Letupan 3D Hi3D & Alat Ganti Bercetak 3D (Malaysia)",
+    tagline: "Lihat bahagiannya. Fahami langkahnya.",
     billyQuickLaunch: "Manual 14 Langkah BILLY",
     apuTestStart: "Ujian APU",
     apuTestStop: "Henti",
     liveBackend: "API Pelayan Langsung",
     instantCache: "Cache Disahkan Segera",
-    scannerHeading: "Imbas Perkakas / Kod Ralat",
+    intentPrompt: "Langkah 1 · Apa yang anda ingin lakukan?",
+    intentRepairTitle: "Baiki Barang Rosak",
+    intentRepairDesc: "Tangkap foto klip, kipas atau perkakas rosak & cetak alat ganti",
+    intentAssemblyTitle: "Manual Pemasangan",
+    intentAssemblyDesc: "Ikut manual pemasangan perabot 3D Langkah 1, 2, 3...",
+    scannerHeading: "Langkah 2 · Tangkap Foto atau Hantar Manual",
+    scannerSubtitle: "Guna kamera untuk tangkap bahagian rosak atau halaman manual, atau muat naik foto/PDF",
     queryPlaceholder: "cth. Rak buku BILLY, klip peti sejuk, kipas Khind...",
     codePlaceholder: "Kod (BILLY-14 / E-CLIP)",
-    uploadPhoto: "Muat naik foto bahagian rosak",
+    openCameraCta: "Tangkap Guna Kamera",
+    uploadPhoto: "Muat naik foto / manual",
+    cameraModalTitle: "Tangkap Bahagian atau Manual Kertas",
+    cameraModalHint: "Halakan kamera ke bahagian rosak, kotak perabot atau halaman manual IKEA.",
+    cameraSnapBtn: "Ambil Foto",
+    cameraRetakeBtn: "Ambil Semula",
+    cameraUseAndSendBtn: "Hantar ke Manual 3D",
+    cameraUnavailableFallback: "Akses kamera tidak tersedia atau disekat. Guna 'Muat naik foto / manual' untuk pilih gambar.",
     removePhotoAria: "Buang foto dimuat naik",
     analyzing: "Menganalisis...",
     identifyCta: "Kenal Pasti & Letupkan 3D",
-    verifiedCasesHeading: "Kes Demo Malaysia Disahkan (Cache Segera)",
-    stepsHeading: "Langkah Manual 3D Tanpa Halangan Bahasa",
-    stepManualStripLabel: "Pilih Langkah Manual",
+    verifiedCasesHeading: "Panduan Disahkan Pantas",
+    showAllCasesBtn: "Semua Panduan",
+    stepsHeading: "Manual 3D Langkah demi Langkah",
+    stepManualStripLabel: "Tekan Nombor Langkah",
     stepWord: "Langkah",
     explodeWord: "Renggang",
     completedWord: "selesai",
     markStepDoneAria: "Tanda langkah selesai",
     prevStepAria: "Langkah sebelumnya",
     nextStepAria: "Langkah seterusnya",
-    keyboardHint: "Tip: Tekan Langkah 1–N, kekunci ← / →, atau klik bahagian 3D",
-    badgePartsOnDemand: "Alat Ganti 3D Atas Permintaan",
+    keyboardHint: "Tip: Tekan 1–N di atas, kekunci ← / →, atau klik bahagian 3D",
+    badgePartsOnDemand: "Alat Ganti Cetak 3D",
     savePrefix: "Jimat",
     printCostLabel: "Kos Cetak 3D",
     oemReplaceLabel: "Ganti OEM",
@@ -213,30 +257,44 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     },
   },
   zh: {
-    tagline: "Hi3D 智能拆件 3D 爆炸图维修指南与可打印替换件（马来西亚）",
+    tagline: "看清部件结构，轻松理解每一步。",
     billyQuickLaunch: "BILLY 书柜 14 步说明书",
     apuTestStart: "APU 测试",
     apuTestStop: "停止",
     liveBackend: "实时后端 API",
     instantCache: "已验证即时缓存",
-    scannerHeading: "扫描家电 / 故障代码",
+    intentPrompt: "第 1 步 · 请选择您需要的功能",
+    intentRepairTitle: "维修损坏部件",
+    intentRepairDesc: "拍摄损坏卡扣、风扇或家电，一键生成 3D 打印替换件",
+    intentAssemblyTitle: "家具组装说明书",
+    intentAssemblyDesc: "跟随 3D 步骤 1、2、3… 逐层完成家具组装",
+    scannerHeading: "第 2 步 · 拍照或上传说明书",
+    scannerSubtitle: "打开相机拍摄损坏部件或纸质说明书，或直接上传照片/PDF",
     queryPlaceholder: "例如：BILLY 书柜、Panasonic 冰箱卡扣、Khind 风扇...",
     codePlaceholder: "代码 (BILLY-14 / E-CLIP)",
-    uploadPhoto: "上传损坏部件照片",
+    openCameraCta: "打开相机拍照",
+    uploadPhoto: "上传照片 / 说明书",
+    cameraModalTitle: "拍摄损坏部件或纸质说明书",
+    cameraModalHint: "将摄像头对准损坏零件、家具包装盒或宜家说明书页面。",
+    cameraSnapBtn: "拍摄照片",
+    cameraRetakeBtn: "重拍",
+    cameraUseAndSendBtn: "发送并生成 3D 指南",
+    cameraUnavailableFallback: "无法访问摄像头或权限被拒绝，请点击“上传照片 / 说明书”从本地选择图片。",
     removePhotoAria: "移除已上传照片",
     analyzing: "分析中...",
     identifyCta: "识别并生成 3D 爆炸图",
-    verifiedCasesHeading: "已验证马来西亚常见案例（即时缓存）",
-    stepsHeading: "无语言障碍 3D 组装与维修步骤",
-    stepManualStripLabel: "选择说明书步骤",
+    verifiedCasesHeading: "已验证快速示范指南",
+    showAllCasesBtn: "全部指南",
+    stepsHeading: "3D 分步组装与维修说明书",
+    stepManualStripLabel: "点击步骤编号",
     stepWord: "步骤",
     explodeWord: "展开",
     completedWord: "已完成",
     markStepDoneAria: "切换步骤完成状态",
     prevStepAria: "上一步",
     nextStepAria: "下一步",
-    keyboardHint: "提示：点击步骤 1–N、按 ← / → 键，或直接点击 3D 部件",
-    badgePartsOnDemand: "按需 3D 打印替换件",
+    keyboardHint: "提示：点击上方 1–N 按钮、按 ← / → 键，或直接点击 3D 部件",
+    badgePartsOnDemand: "可 3D 打印替换件",
     savePrefix: "节省",
     printCostLabel: "3D 打印成本",
     oemReplaceLabel: "原厂整件替换",

@@ -6,9 +6,19 @@ import { ExplodedViewer } from "./components/ExplodedViewer";
 import { RepairScanner } from "./components/RepairScanner";
 import { StepTimeline } from "./components/StepTimeline";
 import { PrintableFixCard } from "./components/PrintableFixCard";
-import { UI_COPY } from "./lib/i18n";
+import { UI_COPY, type StudioIntent } from "./lib/i18n";
 
-function resolveInitialSession(): { session: RepairSession; stepIndex: number; partId: string; explodePct: number } {
+function isAssemblyCase(session: RepairSession): boolean {
+  return session.id.includes("billy") || session.category.toLowerCase().includes("manual");
+}
+
+function resolveInitialSession(): {
+  session: RepairSession;
+  intent: StudioIntent;
+  stepIndex: number;
+  partId: string;
+  explodePct: number;
+} {
   const params = new URLSearchParams(window.location.search);
   const partParam = params.get("part")?.trim();
   const caseParam = params.get("case")?.trim();
@@ -24,6 +34,7 @@ function resolveInitialSession(): { session: RepairSession; stepIndex: number; p
       );
       return {
         session: matched,
+        intent: isAssemblyCase(matched) ? "assembly" : "repair",
         stepIndex: stepIdx,
         partId: partParam,
         explodePct: matched.steps[stepIdx]?.recommendedExplodePct ?? 0.85,
@@ -36,6 +47,7 @@ function resolveInitialSession(): { session: RepairSession; stepIndex: number; p
     if (matched) {
       return {
         session: matched,
+        intent: isAssemblyCase(matched) ? "assembly" : "repair",
         stepIndex: 0,
         partId: matched.steps[0]?.targetPartId ?? matched.parts[0]?.partId ?? "",
         explodePct: matched.steps[0]?.recommendedExplodePct ?? 0.35,
@@ -46,6 +58,7 @@ function resolveInitialSession(): { session: RepairSession; stepIndex: number; p
   const fallback = SEEDED_REPAIRS[0];
   return {
     session: fallback,
+    intent: "repair",
     stepIndex: 0,
     partId: fallback.steps[0]?.targetPartId ?? fallback.parts[0]?.partId ?? "",
     explodePct: fallback.steps[0]?.recommendedExplodePct ?? 0.35,
@@ -56,6 +69,7 @@ export default function App() {
   const initial = useRef(resolveInitialSession()).current;
   const [sessions, setSessions] = useState<RepairSession[]>(SEEDED_REPAIRS);
   const [activeSession, setActiveSession] = useState<RepairSession>(initial.session);
+  const [intent, setIntent] = useState<StudioIntent>(initial.intent);
   const [language, setLanguage] = useState<LanguageCode>("en");
   const [activeStepIndex, setActiveStepIndex] = useState<number>(initial.stepIndex);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -94,12 +108,31 @@ export default function App() {
 
   const applySession = useCallback((session: RepairSession) => {
     setActiveSession(session);
+    setIntent(isAssemblyCase(session) ? "assembly" : "repair");
     setActiveStepIndex(0);
     setCompletedSteps([]);
     setExplodePct(session.steps[0]?.recommendedExplodePct ?? 0.35);
     setActivePartId(session.steps[0]?.targetPartId ?? session.parts[0]?.partId ?? "");
     setStlStatus(null);
   }, []);
+
+  const handleIntentChange = useCallback(
+    (nextIntent: StudioIntent) => {
+      setIntent(nextIntent);
+      if (nextIntent === "assembly") {
+        const billy = sessions.find((s) => s.id === "ikea-billy-bookcase") ?? sessions.find(isAssemblyCase);
+        if (billy && activeSession.id !== billy.id) {
+          applySession(billy);
+        }
+      } else {
+        if (isAssemblyCase(activeSession)) {
+          const repairCase = sessions.find((s) => !isAssemblyCase(s));
+          if (repairCase) applySession(repairCase);
+        }
+      }
+    },
+    [activeSession, applySession, sessions]
+  );
 
   const handleSelectStep = useCallback(
     (idx: number) => {
@@ -149,20 +182,34 @@ export default function App() {
     errorCode,
     imageName,
     imageBase64,
+    intent: reqIntent,
   }: {
     query: string;
     errorCode: string;
     imageName: string;
     imageBase64?: string;
+    intent?: StudioIntent;
   }) => {
     setIsAnalyzing(true);
     const t0 = performance.now();
+    const effectiveIntent = reqIntent ?? intent;
+    const effectiveQuery =
+      !query.trim() && !errorCode.trim() && effectiveIntent === "assembly"
+        ? "ikea billy bookcase"
+        : query;
+
     try {
       if (useLiveBackend) {
         const res = await fetch("/api/analyze-repair", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, errorCode, imageName, imageBase64, liveApi: true }),
+          body: JSON.stringify({
+            query: effectiveQuery,
+            errorCode,
+            imageName,
+            imageBase64,
+            liveApi: true,
+          }),
         });
         if (res.ok) {
           const data: AnalyzeRepairResponse = await res.json();
@@ -171,11 +218,11 @@ export default function App() {
           return;
         }
       }
-      const matched = matchRepairOffline(`${query} ${imageName}`, errorCode);
+      const matched = matchRepairOffline(`${effectiveQuery} ${imageName}`, errorCode);
       applySession(matched);
       setLastTelemetry(`Instant Cache · ${Math.max(1, Math.round(performance.now() - t0))}ms`);
     } catch {
-      const matched = matchRepairOffline(`${query} ${imageName}`, errorCode);
+      const matched = matchRepairOffline(`${effectiveQuery} ${imageName}`, errorCode);
       applySession(matched);
       setLastTelemetry("Offline Fallback · <5ms");
     } finally {
@@ -202,18 +249,21 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/90 px-4 py-3 backdrop-blur">
+    <div className="flex min-h-screen flex-col bg-ivory text-ink">
+      <header className="sticky top-0 z-30 border-b border-sand/80 bg-ivory/95 px-5 py-3.5 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-slate-950 shadow-lg shadow-orange-500/20">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage text-white shadow-pill">
               <Box className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-white">
-                Pasang3D <span className="font-normal text-orange-400">· RepairManual 3D</span>
-              </h1>
-              <p className="text-[11px] text-slate-400">{copy.tagline}</p>
+              <div className="flex items-baseline gap-2">
+                <h1 className="text-lg font-extrabold tracking-tight text-ink">
+                  Pasang3D
+                </h1>
+                <span className="text-xs font-bold text-taupe">RepairManual 3D</span>
+              </div>
+              <p className="text-xs font-medium text-taupe-dark">{copy.tagline}</p>
             </div>
           </div>
 
@@ -222,14 +272,11 @@ export default function App() {
             {sessions.some((s) => s.id === "ikea-billy-bookcase") && (
               <button
                 type="button"
-                onClick={() => {
-                  const billy = sessions.find((s) => s.id === "ikea-billy-bookcase");
-                  if (billy) applySession(billy);
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                onClick={() => handleIntentChange("assembly")}
+                className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
                   activeSession.id === "ikea-billy-bookcase"
-                    ? "bg-orange-500 text-slate-950 shadow-md shadow-orange-500/25"
-                    : "bg-orange-500/15 text-orange-300 ring-1 ring-orange-500/40 hover:bg-orange-500/25"
+                    ? "bg-sage text-white shadow-pill"
+                    : "border border-sand bg-white text-ink hover:bg-oat"
                 }`}
               >
                 <BookOpen className="h-3.5 w-3.5" />
@@ -238,9 +285,9 @@ export default function App() {
             )}
 
             {/* APU Saturday User-Test Stopwatch */}
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs">
-              <Clock className="h-3.5 w-3.5 text-emerald-400" />
-              <span className="font-mono text-slate-200">{elapsedSec.toFixed(1)}s</span>
+            <div className="flex items-center gap-1.5 rounded-2xl border border-sand bg-white px-3 py-1 text-xs">
+              <Clock className="h-3.5 w-3.5 text-sage" />
+              <span className="font-mono font-bold text-ink">{elapsedSec.toFixed(1)}s</span>
               <button
                 type="button"
                 onClick={() => {
@@ -251,7 +298,7 @@ export default function App() {
                     setTimerRunning(true);
                   }
                 }}
-                className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 hover:bg-slate-700"
+                className="rounded-xl bg-sage px-2.5 py-0.5 text-[10px] font-bold text-white hover:bg-sage-dark"
               >
                 {timerRunning ? <Square className="inline h-2.5 w-2.5" /> : <Play className="inline h-2.5 w-2.5" />}{" "}
                 {timerRunning ? copy.apuTestStop : copy.apuTestStart}
@@ -262,10 +309,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => setUseLiveBackend((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold transition ${
                 useLiveBackend
-                  ? "bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40"
-                  : "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35"
+                  ? "bg-clay-light text-clay-dark ring-1 ring-clay/35"
+                  : "bg-sage-light text-sage-dark ring-1 ring-sage/30"
               }`}
             >
               <Cpu className="h-3.5 w-3.5" />
@@ -273,15 +320,15 @@ export default function App() {
             </button>
 
             {/* Trilingual Toggle */}
-            <div className="inline-flex items-center rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
-              <Globe className="mx-1.5 h-3.5 w-3.5 text-slate-400" />
+            <div className="inline-flex items-center rounded-2xl border border-sand bg-oat p-0.5 text-xs">
+              <Globe className="mx-1.5 h-3.5 w-3.5 text-taupe-dark" />
               {(["en", "ms", "zh"] as LanguageCode[]).map((lang) => (
                 <button
                   key={lang}
                   type="button"
                   onClick={() => setLanguage(lang)}
-                  className={`rounded-md px-2 py-1 font-semibold uppercase transition ${
-                    language === lang ? "bg-orange-500 text-slate-950" : "text-slate-400 hover:text-white"
+                  className={`rounded-xl px-2.5 py-1 font-bold uppercase transition ${
+                    language === lang ? "bg-sage text-white shadow-sm" : "text-taupe-dark hover:text-ink"
                   }`}
                 >
                   {lang === "ms" ? "BM" : lang === "zh" ? "中文" : "EN"}
@@ -292,12 +339,14 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 lg:col-span-4">
+      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-5 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 lg:col-span-4">
           <RepairScanner
             sessions={sessions}
             activeSessionId={activeSession.id}
             language={language}
+            intent={intent}
+            onIntentChange={handleIntentChange}
             onSelectSession={applySession}
             onAnalyze={handleAnalyze}
             isAnalyzing={isAnalyzing}
@@ -313,14 +362,14 @@ export default function App() {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">{activeSession.applianceName}</h2>
-              <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+          <div className="rounded-3xl border border-sand/80 bg-white px-5 py-3.5 shadow-editorial">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-ink">{activeSession.applianceName}</h2>
+              <span className="rounded-full bg-oat px-3 py-0.5 text-[11px] font-semibold text-taupe-dark">
                 {activeSession.category}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">{activeSession.summary[language]}</p>
+            <p className="mt-1 text-xs leading-relaxed text-taupe-dark">{activeSession.summary[language]}</p>
           </div>
           <div className="flex-1">
             <ExplodedViewer
