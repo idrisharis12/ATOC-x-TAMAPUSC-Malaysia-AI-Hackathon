@@ -1,0 +1,333 @@
+{
+  "source": {
+    "product": "ALEX",
+    "articleNumber": "2242840-5",
+    "pdf": "ikea_manuals/alex-drawer-unit-white/alex-drawer-unit-white.pdf",
+    "pdfPages": 24,
+    "extraction": "pdftotext text layer (poppler); no OCR"
+  },
+  "hardware": [
+    {
+      "partNumber": "100001",
+      "quantity": 1
+    },
+    {
+      "partNumber": "10061614",
+      "quantity": 4
+    },
+    {
+      "partNumber": "101345",
+      "quantity": 16
+    },
+    {
+      "partNumber": "103114",
+      "quantity": 16
+    },
+    {
+      "partNumber": "105021",
+      "quantity": 10
+    },
+    {
+      "partNumber": "110519",
+      "quantity": 20
+    },
+    {
+      "partNumber": "110907",
+      "quantity": 4
+    },
+    {
+      "partNumber": "118331",
+      "quantity": 34
+    },
+    {
+      "partNumber": "119251",
+      "quantity": 18
+    }
+  ],
+  "hardwareTotals": {
+    "distinctParts": 9,
+    "totalPieces": 123
+  },
+  "stepFlow": [
+    {
+      "page": 1,
+      "stepMarks": [
+        4,
+        5
+      ],
+      "partNumbers": [],
+      "quantities": [],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 2,
+      "stepMarks": [
+        1,
+        2,
+        5,
+        10,
+        13
+      ],
+      "partNumbers": [
+        "118331"
+      ],
+      "quantities": [
+        6,
+        12
+      ],
+      "articleFooter": null
+    },
+    {
+      "page": 3,
+      "stepMarks": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "partNumbers": [
+        "103114",
+        "119251"
+      ],
+      "quantities": [
+        6
+      ],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 4,
+      "stepMarks": [
+        5,
+        7
+      ],
+      "partNumbers": [
+        "118331"
+      ],
+      "quantities": [
+        12
+      ],
+      "articleFooter": null
+    },
+    {
+      "page": 5,
+      "stepMarks": [
+        5,
+        6,
+        8
+      ],
+      "partNumbers": [],
+      "quantities": [],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 6,
+      "stepMarks": [
+        7,
+        9
+      ],
+      "partNumbers": [
+        "103114",
+        "119251"
+      ],
+      "quantities": [
+        12
+      ],
+      "articleFooter": null
+    },
+    {
+      "page": 7,
+      "stepMarks": [
+        5,
+        6,
+        8,
+        10,
+        11,
+        14,
+        16
+      ],
+      "partNumbers": [
+        "10061614"
+      ],
+      "quantities": [
+        4
+      ],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 8,
+      "stepMarks": [
+        11
+      ],
+      "partNumbers": [],
+      "quantities": [],
+      "articleFooter": null
+    },
+    {
+      "page": 9,
+      "stepMarks": [
+        5,
+        12
+      ],
+      "partNumbers": [],
+      "quantities": [],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 10,
+      "stepMarks": [
+        9,
+        13,
+        17
+      ],
+      "partNumbers": [
+        "118331"
+      ],
+      "quantities": [
+        2,
+        3,
+        4
+      ],
+      "articleFooter": null
+    },
+    {
+      "page": 11,
+      "stepMarks": [
+        5,
+        10,
+        11,
+        14
+      ],
+      "partNumbers": [],
+      "quantities": [
+        4
+      ],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 12,
+      "stepMarks": [
+        12,
+        13,
+        15
+      ],
+      "partNumbers": [],
+      "quantities": [],
+      "articleFooter": null
+    },
+    {
+      "page": 13,
+      "stepMarks": [
+        5,
+        14,
+        16,
+        19
+      ],
+      "partNumbers": [],
+      "quantities": [
+        2
+      ],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 14,
+      "stepMarks": [
+        10,
+        13,
+        15,
+        16,
+        17
+      ],
+      "partNumbers": [
+        "118331"
+      ],
+      "quantities": [
+        2
+      ],
+      "articleFooter": null
+    },
+    {
+      "page": 15,
+      "stepMarks": [
+        5,
+        17,
+        18
+      ],
+      "partNumbers": [],
+      "quantities": [
+        4
+      ],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 16,
+      "stepMarks": [
+        19,
+        20
+      ],
+      "partNumbers": [],
+      "quantities": [],
+      "articleFooter": null
+    },
+    {
+      "page": 17,
+      "stepMarks": [
+        5,
+        19,
+        20
+      ],
+      "partNumbers": [],
+      "quantities": [
+        2
+      ],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 18,
+      "stepMarks": [
+        1,
+        10
+      ],
+      "partNumbers": [
+        "110907"
+      ],
+      "quantities": [
+        4
+      ],
+      "articleFooter": null
+    },
+    {
+      "page": 19,
+      "stepMarks": [
+        5,
+        10
+      ],
+      "partNumbers": [],
+      "quantities": [
+        2,
+        3
+      ],
+      "articleFooter": "2242840-5"
+    },
+    {
+      "page": 20,
+      "stepMarks": [
+        6,
+        10,
+        14,
+        16,
+        20
+      ],
+      "partNumbers": [],
+      "quantities": [
+        4
+      ],
+      "articleFooter": null
+    }
+  ],
+  "retrieved": "2026-12-05",
+  "notes": [
+    "Quantities pair positionally with part numbers on the hardware page; verify against pages/<product>-<NN>.png renders.",
+    "stepMarks are numerals detected in page text — IKEA numbering restarts per drawer/module, so use rendered pages as ground truth.",
+    "Part numbers are IKEA global article codes; they match the partCode fields used in web/public/cache/repairs/manifest.json."
+  ]
+}

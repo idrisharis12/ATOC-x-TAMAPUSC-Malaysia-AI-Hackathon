@@ -25,6 +25,7 @@ interface ExplodedViewerProps {
   activePartId: string;
   onSelectPart: (partId: string) => void;
   onRegisterStlExporter: (fn: (partId: string, filename: string) => boolean) => void;
+  onRegisterCanvasGetter?: (getCanvas: () => HTMLCanvasElement | null) => void;
 }
 
 interface PartEntry {
@@ -59,6 +60,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   activePartId,
   onSelectPart,
   onRegisterStlExporter,
+  onRegisterCanvasGetter,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const hasProgressiveSteps = session.parts.some((p) => p.introducedAtStep !== undefined);
@@ -142,6 +144,9 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
+    if (onRegisterCanvasGetter) {
+      onRegisterCanvasGetter(() => renderer.domElement);
+    }
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;

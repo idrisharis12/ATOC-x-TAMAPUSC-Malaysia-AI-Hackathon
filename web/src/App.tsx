@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Box, Clock, Cpu, Globe, Play, Square } from "lucide-react";
+import { ArrowLeft, BookOpen, Box, Clock, Cpu, Film, Globe, Play, Square } from "lucide-react";
 import { SEEDED_REPAIRS, matchRepairOffline } from "./data/repairs";
 import type { AnalyzeRepairResponse, LanguageCode, RepairSession } from "./types/repair";
 import { ExplodedViewer } from "./components/ExplodedViewer";
 import { RepairScanner } from "./components/RepairScanner";
 import { StepTimeline } from "./components/StepTimeline";
 import { PrintableFixCard } from "./components/PrintableFixCard";
+import { ManualStudio } from "./components/ManualStudio";
+import { createManualVideoRecorder, type ManualVideoRecorder } from "./lib/manualVideoRecorder";
 import { UI_COPY, type StudioIntent } from "./lib/i18n";
 
 type AppPage = "start" | "studio";
@@ -86,6 +88,12 @@ export default function App() {
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [lastTelemetry, setLastTelemetry] = useState<string | null>("Instant Cache · <5ms");
   const [stlStatus, setStlStatus] = useState<string | null>(null);
+  // Auto-play the 3D manual like a video + .webm recording (combined feature)
+  const [isPlayingManual, setIsPlayingManual] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [videoStatus, setVideoStatus] = useState<string | null>(null);
+  const canvasGetterRef = useRef<(() => HTMLCanvasElement | null) | null>(null);
+  const recorderRef = useRef<ManualVideoRecorder | null>(null);
   const [langMenuOpen, setLangMenuOpen] = useState<boolean>(false);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -171,6 +179,71 @@ export default function App() {
     }
     handleSelectStep(activeStepIndex + 1);
   }, [activeSession.steps, activeStepIndex, handleSelectStep]);
+
+  // Auto-play engine: advances every step like a 3D manual video (combined feature)
+  useEffect(() => {
+    if (page !== "studio" || !isPlayingManual) return;
+    const totalSteps = activeSession.steps.length;
+    const id = window.setInterval(() => {
+      setActiveStepIndex((idx) => {
+        const next = idx + 1 >= totalSteps ? 0 : idx + 1;
+        const step = activeSession.steps[next];
+        if (step) {
+          setActivePartId(step.targetPartId);
+          setExplodePct(step.recommendedExplodePct);
+        }
+        return next;
+      });
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [page, isPlayingManual, activeSession.steps]);
+
+  const handleTogglePlay = useCallback(() => {
+    setIsPlayingManual((p) => !p);
+  }, []);
+
+  const handleRegisterCanvasGetter = useCallback(
+    (getCanvas: () => HTMLCanvasElement | null) => {
+      canvasGetterRef.current = getCanvas;
+      recorderRef.current = null; // re-bind recorder to the new canvas
+    },
+    []
+  );
+
+  const handleToggleRecord = useCallback(() => {
+    if (!canvasGetterRef.current) return;
+    if (!recorderRef.current) {
+      recorderRef.current = createManualVideoRecorder(
+        () => canvasGetterRef.current?.() ?? null,
+        (filename) => {
+          setVideoStatus(`${copy.videoExported}: ${filename}`);
+          setIsRecording(false);
+        },
+        () => setVideoStatus(copy.videoUnsupported),
+        activeSession.id
+      );
+    }
+    if (isRecording) {
+      recorderRef.current.stop();
+    } else {
+      const ok = recorderRef.current.start();
+      if (ok) {
+        setIsRecording(true);
+        setVideoStatus(null);
+        if (!isPlayingManual) handleTogglePlay();
+      }
+    }
+  }, [isRecording, isPlayingManual, handleTogglePlay, activeSession.id, copy.videoExported, copy.videoUnsupported]);
+
+  const handleManualExtracted = useCallback(
+    () => {
+      // Extraction done -> open the 3D manual in the studio (BILLY model until ALEX ships)
+      const billy = sessions.find((s) => s.id === "ikea-billy-bookcase");
+      if (billy) openSessionInStudio(billy);
+      setIsPlayingManual(true);
+    },
+    [sessions, openSessionInStudio]
+  );
 
   // Keyboard ArrowLeft (Undo) / ArrowRight (Do) navigation in Studio
   useEffect(() => {
@@ -317,6 +390,42 @@ export default function App() {
               </button>
             )}
 
+            {/* 3D Manual Video: auto-play + .webm recording (combined feature) */}
+            {page === "studio" && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleTogglePlay}
+                  className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
+                    isPlayingManual ? "bg-clay text-white shadow-pill" : "border border-sand bg-white text-ink hover:bg-oat"
+                  }`}
+                >
+                  {isPlayingManual ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  {isPlayingManual ? copy.pauseManualCta : copy.playManualCta}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleRecord}
+                  className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
+                    isRecording ? "bg-red-600 text-white shadow-pill" : "border border-sand bg-white text-ink hover:bg-oat"
+                  }`}
+                >
+                  <Film className="h-3.5 w-3.5" />
+                  {isRecording ? copy.recordStop : copy.recordStart}
+                </button>
+                {isRecording && (
+                  <span className="animate-pulse rounded-full bg-red-600/15 px-2.5 py-1 font-mono text-[10px] font-black text-red-700">
+                    ● {copy.recordingBadge}
+                  </span>
+                )}
+                {videoStatus && (
+                  <span className="max-w-[220px] truncate rounded-full bg-sage-light px-2.5 py-1 text-[10px] font-semibold text-sage-dark">
+                    {videoStatus}
+                  </span>
+                )}
+              </>
+            )}
+
             {/* APU Saturday User-Test Stopwatch */}
             <div className="flex items-center gap-1.5 rounded-2xl border border-sand bg-white px-3 py-1 text-xs">
               <Clock className="h-3.5 w-3.5 text-sage" />
@@ -416,6 +525,13 @@ export default function App() {
             isAnalyzing={isAnalyzing}
             lastTelemetry={lastTelemetry}
           />
+          <div className="mt-5">
+            <ManualStudio
+              language={language}
+              onManualExtracted={handleManualExtracted}
+              onUploadError={(msg) => setLastTelemetry(msg)}
+            />
+          </div>
         </main>
       ) : (
         /* PAGE 2: Clean Full-Focus 3D Interactive Studio (No Scanner / No QR Clutter) */
@@ -445,6 +561,7 @@ export default function App() {
                 activePartId={activePartId}
                 onSelectPart={handleSelectPartFrom3D}
                 onRegisterStlExporter={handleRegisterStlExporter}
+                onRegisterCanvasGetter={handleRegisterCanvasGetter}
               />
             </div>
           </div>

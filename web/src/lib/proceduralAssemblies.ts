@@ -369,6 +369,48 @@ function buildBillyBookcaseAssembly(): THREE.Group {
   return root;
 }
 
+/** Box-based assembly for scanned-manual sessions (Flow 1 AI-generated specs). */
+function buildScannedBoxAssembly(
+  parts: { partId: string; boxSize?: [number, number, number]; restPos?: [number, number, number]; color?: string }[]
+): THREE.Group {
+  const root = new THREE.Group();
+  root.name = "scanned-manual-assembly";
+
+  const sizes = parts.map((p) => p.boxSize ?? [100, 100, 100]);
+  const positions = parts.map((p) => p.restPos ?? [0, 0, 0]);
+  const maxDim = Math.max(...sizes.flat(), 1);
+  const scale = 2.2 / maxDim; // normalize to viewer scale
+  const center = new THREE.Vector3(
+    ...positions.reduce((acc, p) => [acc[0] + p[0], acc[1] + p[1], acc[2] + p[2]], [0, 0, 0]).map((v) => v / Math.max(positions.length, 1))
+  );
+
+  parts.forEach((p, idx) => {
+    const [w, h, d] = (sizes[idx] as [number, number, number]).map((v) => v * scale);
+    const [x, y, z] = (positions[idx] as [number, number, number]).map((v, i) => (v - center.getComponent(i)) * scale);
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({ color: p.color ?? "#b6936c", roughness: 0.8, metalness: 0.05 })
+    );
+    mesh.position.set(x, y - 1.2, z);
+    const group = new THREE.Group();
+    group.add(mesh);
+    group.userData.partId = p.partId;
+    group.name = p.partId;
+    root.add(group);
+  });
+  return root;
+}
+
+export function buildAssemblyForSession(session: {
+  id: string;
+  parts: { partId: string; boxSize?: [number, number, number]; restPos?: [number, number, number]; color?: string }[];
+}): THREE.Group {
+  if (session.id.startsWith("scanned-") && session.parts.some((p) => p.boxSize)) {
+    return buildScannedBoxAssembly(session.parts);
+  }
+  return buildProceduralAssembly(session.id);
+}
+
 export function buildProceduralAssembly(sessionId: string): THREE.Group {
   switch (sessionId) {
     case "ikea-billy-bookcase":

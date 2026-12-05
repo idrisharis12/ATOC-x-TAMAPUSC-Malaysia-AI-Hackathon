@@ -87,10 +87,58 @@ export interface UiCopy {
   camSide: string;
   camTop: string;
   actionLabels: Record<ActionIconType, string>;
+
+  // ── Combined features (manual PDF / scan / video, from Idris' branch) ──
+  manualFlowTab: string;
+  repairFlowTab: string;
+  uploadManualLabel: string;
+  uploadManualHint: string;
+  manualExtracting: string;
+  manualReady: string;
+  manualProductLabel: string;
+  manualArticleLabel: string;
+  manualHardwareLabel: string;
+  manualStepPagesLabel: string;
+  manualUseInViewer: string;
+  playManualCta: string;
+  pauseManualCta: string;
+  recordStart: string;
+  recordStop: string;
+  recordingBadge: string;
+  videoExported: string;
+  videoUnsupported: string;
+  scanPagesLabel: string;
+  scanPagesHint: string;
+  scanPagesCta: string;
+  scanPagesClear: string;
+  scanAnalyzing: string;
 }
 
 export const UI_COPY: Record<LanguageCode, UiCopy> = {
   en: {
+    manualFlowTab: "Manual → 3D Video",
+    repairFlowTab: "Scan → Print Part",
+    uploadManualLabel: "Upload Assembly Manual (PDF)",
+    uploadManualHint: "We extract real parts & quantities, then play a 3D step-by-step video.",
+    manualExtracting: "Extracting parts from PDF…",
+    manualReady: "Manual extracted",
+    manualProductLabel: "Product",
+    manualArticleLabel: "Article",
+    manualHardwareLabel: "Hardware parts",
+    manualStepPagesLabel: "Step pages",
+    manualUseInViewer: "Open 3D Manual",
+    playManualCta: "▶ Play 3D Manual",
+    pauseManualCta: "⏸ Pause",
+    recordStart: "● Record Video",
+    recordStop: "■ Stop & Save .webm",
+    recordingBadge: "REC",
+    videoExported: "3D manual video saved (.webm)",
+    videoUnsupported: "Video recording is not supported in this browser",
+    scanPagesLabel: "Or scan the paper manual with your camera",
+    scanPagesHint: "Photograph the manual pages (max 12); AI reads parts, hardware and steps, then builds the 3D guide.",
+    scanPagesCta: "Scan → Build 3D Guide",
+    scanPagesClear: "Clear pages",
+    scanAnalyzing: "Reading manual pages…",
     tagline: "See the part. Understand the step.",
     billyQuickLaunch: "IKEA BILLY 14-Step Manual",
     apuTestStart: "APU Test",
@@ -183,6 +231,29 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     },
   },
   ms: {
+    manualFlowTab: "Manual → Video 3D",
+    repairFlowTab: "Imbas → Cetak Bahagian",
+    uploadManualLabel: "Muat Naik Manual Pemasangan (PDF)",
+    uploadManualHint: "Kami ekstrak bahagian & kuantiti sebenar, kemudian mainkan video 3D langkah demi langkah.",
+    manualExtracting: "Mengekstrak bahagian dari PDF…",
+    manualReady: "Manual diekstrak",
+    manualProductLabel: "Produk",
+    manualArticleLabel: "Artikel",
+    manualHardwareLabel: "Bahagian perkakasan",
+    manualStepPagesLabel: "Halaman langkah",
+    manualUseInViewer: "Buka Manual 3D",
+    playManualCta: "▶ Main Manual 3D",
+    pauseManualCta: "⏸ Jeda",
+    recordStart: "● Rakam Video",
+    recordStop: "■ Berhenti & Simpan .webm",
+    recordingBadge: "RAKAM",
+    videoExported: "Video manual 3D disimpan (.webm)",
+    videoUnsupported: "Rakaman video tidak disokong pelayar ini",
+    scanPagesLabel: "Atau imbas manual kertas dengan kamera",
+    scanPagesHint: "Ambil gambar halaman manual (maks 12); AI baca bahagian, perkakasan dan langkah, lalu bina panduan 3D.",
+    scanPagesCta: "Imbas → Bina Panduan 3D",
+    scanPagesClear: "Kosongkan halaman",
+    scanAnalyzing: "Membaca halaman manual…",
     tagline: "Lihat bahagiannya. Fahami langkahnya.",
     billyQuickLaunch: "Manual 14 Langkah BILLY",
     apuTestStart: "Ujian APU",
@@ -275,6 +346,29 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     },
   },
   zh: {
+    manualFlowTab: "说明书 → 3D 视频",
+    repairFlowTab: "扫描 → 打印零件",
+    uploadManualLabel: "上传安装说明书 (PDF)",
+    uploadManualHint: "我们提取真实零件与数量，然后播放逐步 3D 视频。",
+    manualExtracting: "正在从 PDF 提取零件…",
+    manualReady: "说明书已提取",
+    manualProductLabel: "产品",
+    manualArticleLabel: "货号",
+    manualHardwareLabel: "五金件",
+    manualStepPagesLabel: "步骤页数",
+    manualUseInViewer: "打开 3D 说明书",
+    playManualCta: "▶ 播放 3D 说明书",
+    pauseManualCta: "⏸ 暂停",
+    recordStart: "● 录制视频",
+    recordStop: "■ 停止并保存 .webm",
+    recordingBadge: "录制中",
+    videoExported: "3D 说明书视频已保存（.webm）",
+    videoUnsupported: "此浏览器不支持视频录制",
+    scanPagesLabel: "或用相机扫描纸质说明书",
+    scanPagesHint: "拍摄说明书页面（最多 12 页）；AI 读取零件、五金与步骤，然后生成 3D 指南。",
+    scanPagesCta: "扫描 → 生成 3D 指南",
+    scanPagesClear: "清除页面",
+    scanAnalyzing: "正在读取说明书页面…",
     tagline: "看清部件结构，轻松理解每一步。",
     billyQuickLaunch: "BILLY 书柜 14 步说明书",
     apuTestStart: "APU 测试",
