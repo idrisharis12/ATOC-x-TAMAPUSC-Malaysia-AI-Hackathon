@@ -93,7 +93,8 @@ def _run(job_id: str, repair_id: str, task_kind: str, asset_kind: str, fmt: str,
             task_kind,
             poll_interval=float(os.getenv("HI3D_POLL_SECONDS", "3")),
             timeout=float(os.getenv("HI3D_TIMEOUT_SECONDS", "180")),
-            on_update=lambda d: JOBS.update(job_id, state=d.get("state") or "processing"),
+            # Hi3D "success" only means the file is ready to download; stay "processing" until it is cached.
+            on_update=lambda d: JOBS.update(job_id, state="processing" if d.get("state") == "success" else (d.get("state") or "processing")),
         )
         # Download immediately: Hi3D's url expires one hour after success.
         meta = {"kind": asset_kind, "format": fmt, "hi3dTaskId": task_id, "creditsConsumed": data.get("credits_consumed"), "mock": JOBS.get(job_id)["mock"] or None}
