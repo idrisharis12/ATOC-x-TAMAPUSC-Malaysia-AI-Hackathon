@@ -6,14 +6,61 @@ import { ExplodedViewer } from "./components/ExplodedViewer";
 import { RepairScanner } from "./components/RepairScanner";
 import { StepTimeline } from "./components/StepTimeline";
 import { PrintableFixCard } from "./components/PrintableFixCard";
+import { UI_COPY } from "./lib/i18n";
+
+function resolveInitialSession(): { session: RepairSession; stepIndex: number; partId: string; explodePct: number } {
+  const params = new URLSearchParams(window.location.search);
+  const partParam = params.get("part")?.trim();
+  const caseParam = params.get("case")?.trim();
+
+  if (partParam) {
+    const matched = SEEDED_REPAIRS.find(
+      (s) => s.printableFix.partId === partParam || s.parts.some((p) => p.partId === partParam)
+    );
+    if (matched) {
+      const stepIdx = Math.max(
+        0,
+        matched.steps.findIndex((st) => st.targetPartId === partParam)
+      );
+      return {
+        session: matched,
+        stepIndex: stepIdx,
+        partId: partParam,
+        explodePct: matched.steps[stepIdx]?.recommendedExplodePct ?? 0.85,
+      };
+    }
+  }
+
+  if (caseParam) {
+    const matched = SEEDED_REPAIRS.find((s) => s.id === caseParam);
+    if (matched) {
+      return {
+        session: matched,
+        stepIndex: 0,
+        partId: matched.steps[0]?.targetPartId ?? matched.parts[0]?.partId ?? "",
+        explodePct: matched.steps[0]?.recommendedExplodePct ?? 0.35,
+      };
+    }
+  }
+
+  const fallback = SEEDED_REPAIRS[0];
+  return {
+    session: fallback,
+    stepIndex: 0,
+    partId: fallback.steps[0]?.targetPartId ?? fallback.parts[0]?.partId ?? "",
+    explodePct: fallback.steps[0]?.recommendedExplodePct ?? 0.35,
+  };
+}
 
 export default function App() {
+  const initial = useRef(resolveInitialSession()).current;
   const [sessions, setSessions] = useState<RepairSession[]>(SEEDED_REPAIRS);
-  const [activeSession, setActiveSession] = useState<RepairSession>(SEEDED_REPAIRS[0]);
+  const [activeSession, setActiveSession] = useState<RepairSession>(initial.session);
   const [language, setLanguage] = useState<LanguageCode>("en");
-  const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
-  const [explodePct, setExplodePct] = useState<number>(SEEDED_REPAIRS[0].steps[0].recommendedExplodePct);
-  const [activePartId, setActivePartId] = useState<string>(SEEDED_REPAIRS[0].steps[0].targetPartId);
+  const [activeStepIndex, setActiveStepIndex] = useState<number>(initial.stepIndex);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [explodePct, setExplodePct] = useState<number>(initial.explodePct);
+  const [activePartId, setActivePartId] = useState<string>(initial.partId);
   const [useLiveBackend, setUseLiveBackend] = useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [lastTelemetry, setLastTelemetry] = useState<string | null>("Instant Cache · <5ms");
@@ -23,6 +70,7 @@ export default function App() {
   const [timerRunning, setTimerRunning] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const stlExporterRef = useRef<((partId: string, filename: string) => boolean) | null>(null);
+  const copy = UI_COPY[language];
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -47,18 +95,43 @@ export default function App() {
   const applySession = useCallback((session: RepairSession) => {
     setActiveSession(session);
     setActiveStepIndex(0);
+    setCompletedSteps([]);
     setExplodePct(session.steps[0]?.recommendedExplodePct ?? 0.35);
     setActivePartId(session.steps[0]?.targetPartId ?? session.parts[0]?.partId ?? "");
     setStlStatus(null);
   }, []);
 
-  const handleSelectStep = (idx: number) => {
-    const step = activeSession.steps[idx];
-    if (!step) return;
-    setActiveStepIndex(idx);
-    setActivePartId(step.targetPartId);
-    setExplodePct(step.recommendedExplodePct);
-  };
+  const handleSelectStep = useCallback(
+    (idx: number) => {
+      const step = activeSession.steps[idx];
+      if (!step) return;
+      setActiveStepIndex(idx);
+      setActivePartId(step.targetPartId);
+      setExplodePct(step.recommendedExplodePct);
+    },
+    [activeSession.steps]
+  );
+
+  // Keyboard ArrowLeft / ArrowRight navigation for smooth stage demo control
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") {
+        handleSelectStep(Math.min(activeSession.steps.length - 1, activeStepIndex + 1));
+      } else if (e.key === "ArrowLeft") {
+        handleSelectStep(Math.max(0, activeStepIndex - 1));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeSession.steps.length, activeStepIndex, handleSelectStep]);
+
+  const handleToggleStepComplete = useCallback((stepNumber: number) => {
+    setCompletedSteps((prev) =>
+      prev.includes(stepNumber) ? prev.filter((n) => n !== stepNumber) : [...prev, stepNumber]
+    );
+  }, []);
 
   const handleSelectPartFrom3D = useCallback(
     (partId: string) => {
@@ -140,9 +213,7 @@ export default function App() {
               <h1 className="text-base font-bold tracking-tight text-white">
                 Pasang3D <span className="font-normal text-orange-400">· RepairManual 3D</span>
               </h1>
-              <p className="text-[11px] text-slate-400">
-                Hi3D Model Splitting Exploded Guide &amp; Printable Replacement Parts (MY)
-              </p>
+              <p className="text-[11px] text-slate-400">{copy.tagline}</p>
             </div>
           </div>
 
@@ -164,7 +235,7 @@ export default function App() {
                 className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 hover:bg-slate-700"
               >
                 {timerRunning ? <Square className="inline h-2.5 w-2.5" /> : <Play className="inline h-2.5 w-2.5" />}{" "}
-                {timerRunning ? "Stop" : "APU Test"}
+                {timerRunning ? copy.apuTestStop : copy.apuTestStart}
               </button>
             </div>
 
@@ -179,7 +250,7 @@ export default function App() {
               }`}
             >
               <Cpu className="h-3.5 w-3.5" />
-              {useLiveBackend ? "Live Backend API" : "Instant Verified Cache"}
+              {useLiveBackend ? copy.liveBackend : copy.instantCache}
             </button>
 
             {/* Trilingual Toggle */}
@@ -207,6 +278,7 @@ export default function App() {
           <RepairScanner
             sessions={sessions}
             activeSessionId={activeSession.id}
+            language={language}
             onSelectSession={applySession}
             onAnalyze={handleAnalyze}
             isAnalyzing={isAnalyzing}
@@ -215,6 +287,7 @@ export default function App() {
           <PrintableFixCard
             fix={activeSession.printableFix}
             applianceName={activeSession.applianceName}
+            language={language}
             onDownloadSTL={handleDownloadSTL}
             stlDownloadStatus={stlStatus}
           />
@@ -247,8 +320,10 @@ export default function App() {
           <StepTimeline
             steps={activeSession.steps}
             activeStepIndex={activeStepIndex}
+            completedSteps={completedSteps}
             language={language}
             onSelectStep={handleSelectStep}
+            onToggleStepComplete={handleToggleStepComplete}
           />
         </div>
       </main>

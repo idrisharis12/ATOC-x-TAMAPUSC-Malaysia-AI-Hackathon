@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { Camera, Search, Sparkles, X } from "lucide-react";
-import type { RepairSession } from "../types/repair";
+import type { LanguageCode, RepairSession } from "../types/repair";
+import { UI_COPY } from "../lib/i18n";
 
 interface RepairScannerProps {
   sessions: RepairSession[];
   activeSessionId: string;
+  language: LanguageCode;
   onSelectSession: (session: RepairSession) => void;
   onAnalyze: (payload: {
     query: string;
@@ -19,6 +21,7 @@ interface RepairScannerProps {
 export const RepairScanner: React.FC<RepairScannerProps> = ({
   sessions,
   activeSessionId,
+  language,
   onSelectSession,
   onAnalyze,
   isAnalyzing,
@@ -28,6 +31,7 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
   const [errorCode, setErrorCode] = useState("");
   const [imageName, setImageName] = useState("");
   const [imageBase64, setImageBase64] = useState<string | undefined>(undefined);
+  const copy = UI_COPY[language];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -57,7 +61,7 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
       <div className="mb-3 flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
           <Camera className="h-4 w-4 text-orange-400" />
-          Scan Appliance / Error Code
+          {copy.scannerHeading}
         </h2>
         {lastTelemetry && (
           <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
@@ -72,14 +76,14 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. Panasonic fridge clip, Khind fan..."
+            placeholder={copy.queryPlaceholder}
             className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-orange-500 focus:outline-none"
           />
           <input
             type="text"
             value={errorCode}
             onChange={(e) => setErrorCode(e.target.value)}
-            placeholder="Code (E-CLIP / SF-TILT)"
+            placeholder={copy.codePlaceholder}
             className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-orange-500 focus:outline-none"
           />
         </div>
@@ -97,7 +101,7 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
             <button
               type="button"
               onClick={handleClearImage}
-              aria-label="Remove uploaded photo"
+              aria-label={copy.removePhotoAria}
               className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
@@ -108,7 +112,7 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-300 hover:border-orange-500">
             <Camera className="h-3.5 w-3.5 text-orange-400" />
-            <span>{imageName || "Upload broken part photo"}</span>
+            <span>{imageName || copy.uploadPhoto}</span>
             <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
           </label>
 
@@ -118,14 +122,14 @@ export const RepairScanner: React.FC<RepairScannerProps> = ({
             className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-orange-400 disabled:opacity-60"
           >
             {isAnalyzing ? <Sparkles className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
-            {isAnalyzing ? "Analyzing..." : "Identify & Explode 3D"}
+            {isAnalyzing ? copy.analyzing : copy.identifyCta}
           </button>
         </div>
       </form>
 
       <div className="mt-3 border-t border-slate-800 pt-3">
         <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-400">
-          Verified Malaysian Demo Cases (Instant Cache)
+          {copy.verifiedCasesHeading}
         </div>
         <div className="grid grid-cols-1 gap-1.5">
           {sessions.map((s) => {
