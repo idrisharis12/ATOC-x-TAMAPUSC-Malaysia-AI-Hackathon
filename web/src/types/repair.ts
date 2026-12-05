@@ -10,6 +10,8 @@ export type JointType = "pin" | "ball" | "dovetail" | "screw";
 
 export type ActionIconType = "unscrew" | "pull" | "align" | "snap-in" | "print-part";
 
+export type PartLayerGroup = "panels" | "hardware" | "safety" | "shelves";
+
 export interface ExplodedPart {
   partId: string;
   label: LocalizedText;
@@ -18,6 +20,10 @@ export interface ExplodedPart {
   isBrokenTarget?: boolean;
   stlUrl?: string;
   color?: string;
+  partCode?: string;
+  quantity?: string;
+  introducedAtStep?: number;
+  layerGroup?: PartLayerGroup;
 }
 
 export interface RepairStep {
@@ -25,6 +31,7 @@ export interface RepairStep {
   targetPartId: string;
   actionIcon: ActionIconType;
   recommendedExplodePct: number;
+  hardwareCallout?: string;
   instruction: LocalizedText;
   warningBadge?: LocalizedText;
 }

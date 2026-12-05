@@ -160,8 +160,219 @@ function buildIkeaCornerAssembly(): THREE.Group {
   return root;
 }
 
+/**
+ * Full Split IKEA BILLY Bookcase (Oak Effect · Official Manual AA-2289105-4)
+ * 14 split component groups matching Steps 1–14 of the IKEA manual.
+ */
+function buildBillyBookcaseAssembly(): THREE.Group {
+  const root = new THREE.Group();
+  root.name = "ikea-billy-bookcase";
+
+  const oakMain = mat("#b6936c", { roughness: 0.74, metalness: 0.04 });
+  const oakSide = mat("#a37f5a", { roughness: 0.76, metalness: 0.04 });
+  const oakShelf = mat("#c3a079", { roughness: 0.7, metalness: 0.04 });
+  const oakBack = mat("#8b6c4c", { roughness: 0.82, metalness: 0.02 });
+  const holeDark = mat("#4a3726", { roughness: 0.9, metalness: 0.05 });
+  const birchDowel = mat("#e0b06d", { roughness: 0.72, metalness: 0.04 });
+  const steelMat = mat("#cbd5e1", { metalness: 0.85, roughness: 0.22 });
+  const camSteel = mat("#94a3b8", { metalness: 0.82, roughness: 0.25 });
+  const pinOrange = mat("#f97316", { roughness: 0.34, metalness: 0.14 });
+  const bracketSky = mat("#38bdf8", { metalness: 0.75, roughness: 0.28 });
+
+  // 1. Bottom Fixed Shelf Panel
+  const bottomBoard = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.055, 0.52), oakMain);
+  bottomBoard.position.set(0, -1.16, 0.01);
+  root.add(makePartGroup("billy-bottom-panel", "#b6936c", [bottomBoard]));
+
+  // 2. Front Plinth / Toe-Kick Strip
+  const plinthBoard = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.19, 0.045), oakSide);
+  plinthBoard.position.set(0, -1.28, 0.22);
+  root.add(makePartGroup("billy-plinth-rail", "#a37f5a", [plinthBoard]));
+
+  // 3. Top Fixed Panel
+  const topBoard = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.055, 0.52), oakMain);
+  topBoard.position.set(0, 1.34, 0.01);
+  root.add(makePartGroup("billy-top-panel", "#b6936c", [topBoard]));
+
+  // 4. 12x Wooden Dowels (IKEA 101351) — inserted into top, bottom, and plinth ends
+  const dowelMeshes: THREE.Mesh[] = [];
+  const dowelPositions: [number, number, number][] = [
+    // Top panel (4)
+    [-0.68, 1.34, -0.15],
+    [-0.68, 1.34, 0.16],
+    [0.68, 1.34, -0.15],
+    [0.68, 1.34, 0.16],
+    // Bottom panel (4)
+    [-0.68, -1.16, -0.15],
+    [-0.68, -1.16, 0.16],
+    [0.68, -1.16, -0.15],
+    [0.68, -1.16, 0.16],
+    // Plinth rail (4)
+    [-0.68, -1.24, 0.22],
+    [-0.68, -1.32, 0.22],
+    [0.68, -1.24, 0.22],
+    [0.68, -1.32, 0.22],
+  ];
+  for (const [x, y, z] of dowelPositions) {
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.11, 10), birchDowel);
+    d.rotation.z = Math.PI / 2;
+    d.position.set(x, y, z);
+    dowelMeshes.push(d);
+  }
+  root.add(makePartGroup("billy-wood-dowels", "#e0b06d", dowelMeshes));
+
+  // 5. 8x Cam Lock Screws / Studs (IKEA 118331) — screwed into inner faces of side panels
+  const studMeshes: THREE.Mesh[] = [];
+  const studCoords: [number, number, number][] = [
+    [-0.64, 1.34, -0.07],
+    [-0.64, 1.34, 0.09],
+    [-0.64, -1.16, -0.07],
+    [-0.64, -1.16, 0.09],
+    [0.64, 1.34, -0.07],
+    [0.64, 1.34, 0.09],
+    [0.64, -1.16, -0.07],
+    [0.64, -1.16, 0.09],
+  ];
+  for (const [x, y, z] of studCoords) {
+    const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.14, 10), steelMat);
+    stud.rotation.z = Math.PI / 2;
+    stud.position.set(x, y, z);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), steelMat);
+    head.position.set(x > 0 ? x - 0.065 : x + 0.065, y, z);
+    studMeshes.push(stud, head);
+  }
+  root.add(makePartGroup("billy-cam-screws", "#cbd5e1", studMeshes));
+
+  // Helper to create side panel with iconic BILLY peg-hole rows
+  const buildSideMeshes = (xSign: -1 | 1): THREE.Mesh[] => {
+    const meshes: THREE.Mesh[] = [];
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.76, 0.54), oakSide);
+    board.position.set(xSign * 0.71, -0.01, 0.0);
+    meshes.push(board);
+
+    // Shelf peg hole columns on inner face
+    const innerX = xSign * 0.679;
+    for (let i = 0; i < 14; i++) {
+      const hy = -0.92 + i * 0.155;
+      for (const hz of [-0.17, 0.17]) {
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.008, 8), holeDark);
+        hole.rotation.z = Math.PI / 2;
+        hole.position.set(innerX, hy, hz);
+        meshes.push(hole);
+      }
+    }
+    return meshes;
+  };
+
+  // 6. Right Side Panel
+  root.add(makePartGroup("billy-right-side", "#a37f5a", buildSideMeshes(1)));
+
+  // 7. Left Side Panel
+  root.add(makePartGroup("billy-left-side", "#a37f5a", buildSideMeshes(-1)));
+
+  // 8. 4x Cam Lock Wheels — Right Side (IKEA 119081, Step 4)
+  const camRightMeshes: THREE.Mesh[] = [];
+  for (const [y, z] of [
+    [1.31, -0.07],
+    [1.31, 0.09],
+    [-1.19, -0.07],
+    [-1.19, 0.09],
+  ]) {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.028, 16), camSteel);
+    wheel.position.set(0.58, y, z);
+    camRightMeshes.push(wheel);
+  }
+  root.add(makePartGroup("billy-cam-locks-r", "#94a3b8", camRightMeshes));
+
+  // 9. 4x Cam Lock Wheels — Left Side (IKEA 119081, Step 6)
+  const camLeftMeshes: THREE.Mesh[] = [];
+  for (const [y, z] of [
+    [1.31, -0.07],
+    [1.31, 0.09],
+    [-1.19, -0.07],
+    [-1.19, 0.09],
+  ]) {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.028, 16), camSteel);
+    wheel.position.set(-0.58, y, z);
+    camLeftMeshes.push(wheel);
+  }
+  root.add(makePartGroup("billy-cam-locks-l", "#94a3b8", camLeftMeshes));
+
+  // 10. Folded Backboard Panel (Step 7)
+  const backTopHalf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.25, 0.02), oakBack);
+  backTopHalf.position.set(0, 0.72, -0.255);
+  const backBotHalf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.25, 0.02), oakBack);
+  backBotHalf.position.set(0, -0.54, -0.255);
+  const foldSeam = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.015, 0.024), holeDark);
+  foldSeam.position.set(0, 0.09, -0.255);
+  root.add(makePartGroup("billy-backboard", "#8b6c4c", [backTopHalf, backBotHalf, foldSeam]));
+
+  // 11. 6x Backboard Fastener Plugs & Pins (IKEA 151705 + 151706, Step 8)
+  const backPinMeshes: THREE.Mesh[] = [];
+  for (let i = 0; i < 6; i++) {
+    const px = -0.55 + i * 0.22;
+    const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.06, 10), steelMat);
+    plug.rotation.x = Math.PI / 2;
+    plug.position.set(px, 1.34, -0.275);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.012, 12), mat("#f8fafc", { roughness: 0.35 }));
+    cap.rotation.x = Math.PI / 2;
+    cap.position.set(px, 1.34, -0.305);
+    backPinMeshes.push(plug, cap);
+  }
+  root.add(makePartGroup("billy-back-pins", "#f8fafc", backPinMeshes));
+
+  // 12. 2x Anti-Tip Wall L-Brackets & Top Screws (IKEA 106989 / 109041, Steps 9–12)
+  const wallBracketMeshes: THREE.Mesh[] = [];
+  for (const xPos of [-0.52, 0.52]) {
+    const vertArm = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.22, 0.02), bracketSky);
+    vertArm.position.set(xPos, 1.39, -0.31);
+    const horizArm = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.02, 0.26), bracketSky);
+    horizArm.position.set(xPos, 1.29, -0.19);
+    const topScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 10), steelMat);
+    topScrew.position.set(xPos, 1.26, -0.13);
+    const wallWasher = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 12), steelMat);
+    wallWasher.rotation.x = Math.PI / 2;
+    wallWasher.position.set(xPos, 1.43, -0.325);
+    wallBracketMeshes.push(vertArm, horizArm, topScrew, wallWasher);
+  }
+  root.add(makePartGroup("billy-wall-brackets", "#38bdf8", wallBracketMeshes));
+
+  // 13. Shelf Support Pins (IKEA 131372 — Printable Replacement Part, Step 13)
+  const shelfYLevels = [-0.66, -0.16, 0.34, 0.84];
+  const shelfPinMeshes: THREE.Mesh[] = [];
+  for (const sy of shelfYLevels) {
+    for (const xSign of [-1, 1] as const) {
+      for (const sz of [-0.17, 0.17]) {
+        // Authentic IKEA 131372 stepped pin + shelf saddle + locating nib
+        const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.07, 12), pinOrange);
+        peg.rotation.z = Math.PI / 2;
+        peg.position.set(xSign * 0.665, sy - 0.042, sz);
+        const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.026, 0.048), pinOrange);
+        saddle.position.set(xSign * 0.642, sy - 0.042, sz);
+        const nib = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.028, 10), pinOrange);
+        nib.position.set(xSign * 0.642, sy - 0.02, sz);
+        shelfPinMeshes.push(peg, saddle, nib);
+      }
+    }
+  }
+  root.add(makePartGroup("billy-shelf-pins", "#f97316", shelfPinMeshes));
+
+  // 14. 4x Adjustable Oak Shelves (Step 14 — matches tall 6-compartment oak BILLY photo)
+  const shelfMeshes: THREE.Mesh[] = [];
+  for (const sy of shelfYLevels) {
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.05, 0.5), oakShelf);
+    shelf.position.set(0, sy, 0.01);
+    shelfMeshes.push(shelf);
+  }
+  root.add(makePartGroup("billy-adjustable-shelves", "#c3a079", shelfMeshes));
+
+  return root;
+}
+
 export function buildProceduralAssembly(sessionId: string): THREE.Group {
   switch (sessionId) {
+    case "ikea-billy-bookcase":
+      return buildBillyBookcaseAssembly();
     case "khind-fan-neck-joint":
       return buildFanNeckAssembly();
     case "ikea-lack-cam-bracket":
