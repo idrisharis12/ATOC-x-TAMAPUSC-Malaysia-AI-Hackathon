@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pasang3D · APU A/B test logger</title>
+<style>
+  :root{
+    --ivory:#FBF6EE; --paper:#fff; --oat:#EFE7DA; --sand:#E3D5BE;
+    --ink:#191613; --soft:#4A4038; --line:#D8CBB8;
+    --go:#2F5D45; --do:#A8431F; --warn:#8A5A00; --stop:#8C1D18;
+    --font:-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--font);font-size:15px;padding-bottom:60px}
+  h1,h2,h3,p{margin:0}
+  header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    padding:12px 16px;background:rgba(251,246,238,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.02em}
+  .brand span{font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-left:8px}
+  main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .card h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row + .row{margin-top:8px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+  input,select,textarea{font-family:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--ivory);color:var(--ink);width:100%}
+  input:focus,select:focus,textarea:focus{outline:3px solid var(--ink);outline-offset:1px}
+  textarea{min-height:64px;resize:vertical}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--oat);border-radius:999px;padding:9px 13px;font-size:14px;font-weight:700;cursor:pointer;user-select:none}
+  .chip input{width:auto;margin:0}
+  .cond{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .cond button{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:14px;font-size:16px;font-weight:800;color:var(--soft);cursor:pointer}
+  .cond button.on{border-color:var(--ink);color:var(--ink);background:var(--oat)}
+  .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:56px;letter-spacing:-.03em;text-align:center;line-height:1;margin:6px 0 12px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{border:1px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);padding:14px;font-size:16px;font-weight:800;min-height:52px;cursor:pointer}
+  .btn.primary{background:var(--do);border-color:var(--do);color:#fff}
+  .btn.go{background:var(--go);border-color:var(--go);color:#fff}
+  .btn.warn{border-color:var(--warn);color:var(--warn)}
+  .btn.small{font-size:13px;min-height:44px;padding:10px}
+  .errors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .err{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--ivory)}
+  .err b{font-size:12px;line-height:1.2}
+  .err span{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;min-width:20px;text-align:center}
+  .err button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:18px;font-weight:800;cursor:pointer}
+  .scale{display:flex;gap:6px;flex:1;min-width:190px}
+  .scale button{flex:1;border:2px solid var(--line);background:var(--paper);border-radius:10px;padding:12px 0;font-weight:800;font-size:17px;cursor:pointer;min-height:48px}
+  .scale button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:var(--oat);position:sticky;top:0;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+  tr.A td:first-child{border-left:4px solid var(--do)}
+  tr.B td:first-child{border-left:4px solid var(--go)}
+  .del{border:0;background:transparent;color:var(--stop);font-weight:800;cursor:pointer;font-size:14px}
+  .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--ivory)}
+  .stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+  .muted{font-size:12px;color:var(--soft);line-height:1.45}
+  .toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+  .toast.on{opacity:1}
+  @media print{
+    header,.noprint{display:none!important}
+    main{grid-template-columns:1fr;max-width:none;padding:0}
+    body{background:#fff}
+    .card{border:1px solid #000;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Pasang3D <span>APU A/B logger · offline</span></div>
+  <div class="row">
+    <button class="btn small" id="exportCsv">Export CSV</button>
+    <button class="btn small" id="exportJson">JSON</button>
+    <button class="btn small" id="printBtn">Print</button>
+    <button class="btn small warn" id="clearBtn">Clear all</button>
+  </div>
+</header>
+
+<main>
+  <section style="display:grid;gap:16px">
+
+    <div class="card noprint">
+      <h2>Session</h2>
+      <div class="row">
+        <label class="f" style="flex:1;min-width:140px">Date
+          <input type="date" id="sessionDate">
+        </label>
+        <label class="f" style="flex:1;min-width:140px">Facilitator
+          <input id="facilitator" placeholder="Hani" />
+        </label>
+        <label class="f" style="flex:1;min-width:140px">Next participant
+          <input id="pid" placeholder="P01" />
+        </label>
+      </div>
+      <p class="muted" style="margin-top:10px">Counterbalance: odd IDs start with <b>2D (A)</b>, even IDs start with <b>3D (B)</b>. Keep it consistent all day.</p>
+      <p class="muted" id="storeState" style="margin-top:6px;font-weight:700"></p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Record a condition</h2>
+        <span class="muted" id="orderHint">P01 → A first</span>
+      </div>
+
+      <div class="cond" style="margin-top:12px">
+        <button data-cond="A" class="on">A · 2D paper</button>
+        <button data-cond="B">B · Pasang3D 3D</button>
+      </div>
+
+      <div class="timer" id="clock">0.0<span style="font-size:22px">s</span></div>
+      <div class="btns">
+        <button class="btn primary" id="startBtn">Start</button>
+        <button class="btn go" id="doneBtn">Done / Siap</button>
+        <button class="btn warn" id="failBtn">Not completed</button>
+        <button class="btn" id="resetTimer">Reset timer</button>
+      </div>
+
+      <h2 style="margin-top:16px">Errors (tap each attempt)</h2>
+      <div class="errors">
+        <div class="err"><div><b>E1</b><br>wrong part</div><span id="e1">0</span><button data-err="e1">+</button></div>
+        <div class="err"><div><b>E2</b><br>wrong orientation</div><span id="e2">0</span><button data-err="e2">+</button></div>
+        <div class="err"><div><b>E3</b><br>wrong order / force</div><span id="e3">0</span><button data-err="e3">+</button></div>
+        <div class="err"><div><b>E4</b><br>lost place</div><span id="e4">0</span><button data-err="e4">+</button></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="f" style="flex:1">Help given
+          <select id="help">
+            <option value="0">0 · none</option>
+            <option value="1">1 · gesture only</option>
+            <option value="2">2 · verbal hint</option>
+            <option value="3">3 · physical help</option>
+          </select>
+        </label>
+        <label class="f" style="flex:1">Completed
+          <select id="completed"><option value="yes">yes</option><option value="no">no</option></select>
+        </label>
+      </div>
+
+      <h2 style="margin-top:16px">Satisfaction (1–5)</h2>
+      <div class="row"><span class="muted" style="width:86px">Clear</span><div class="scale" data-scale="clarity"></div></div>
+      <div class="row"><span class="muted" style="width:86px">Confident</span><div class="scale" data-scale="confidence"></div></div>
+      <div class="row"><span class="muted" style="width:86px">Use again</span><div class="scale" data-scale="again"></div></div>
+
+      <div class="row" style="margin-top:12px">
+        <label class="f" style="flex:1;min-width:150px">Age band
+          <select id="age">
+            <option>18–24</option><option>25–34</option><option>35–44</option>
+            <option>45–54</option><option>55–64</option><option>65+</option>
+          </select>
+        </label>
+        <label class="f" style="flex:1;min-width:150px">First language
+          <select id="lang"><option>BM</option><option>EN</option><option>中文</option><option>Tamil</option><option>Other</option></select>
+        </label>
+      </div>
+
+      <label class="f" style="margin-top:12px">Quote (their words, exact)
+        <textarea id="quote" autocomplete="off" placeholder="Saya tak nampak mana bahagian depan."></textarea>
+      </label>
+      <label class="f" style="margin-top:8px">Notes
+        <input id="notes" autocomplete="off" placeholder="e.g. used paper first, 62, BM" />
+      </label>
+
+      <button class="btn primary" id="saveBtn" style="width:100%;margin-top:12px;min-height:56px">Save record</button>
+    </div>
+
+    <div class="card">
+      <h2>Records <span id="count" class="muted"></span></h2>
+      <div class="tablewrap" style="max-height:300px">
+        <table id="recTable">
+          <thead><tr>
+            <th>P</th><th>Cond</th><th>s</th><th>Done</th><th>E1</th><th>E2</th><th>E3</th><th>E4</th>
+            <th>Help</th><th>Clr</th><th>Conf</th><th>Age</th><th>Lang</th><th>Quote</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live summary</h2>
+      <div class="sumgrid" id="summary"></div>
+      <p class="muted" id="claim" style="margin-top:10px"></p>
+    </div>
+
+  </section>
+
+  <aside style="display:grid;gap:16px" class="noprint">
+    <div class="card">
+      <h2>Run order</h2>
+      <ol class="muted" style="padding-left:18px;line-height:1.7">
+        <li>Greet · screen-out · consent.</li>
+        <li>Pick the participant ID (auto).</li>
+        <li>Condition 1 → Start → watch silently → Done.</li>
+        <li>Tap each error as it happens.</li>
+        <li>Ask the 3 scales + one quote.</li>
+        <li>Save → reset kit → condition 2.</li>
+        <li>Next ID. Odd = A first, even = B first.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Do not</h2>
+      <ul class="muted" style="padding-left:18px;line-height:1.7">
+        <li>Point at the diagram or screen.</li>
+        <li>Say "almost" or "try again".</li>
+        <li>Rescue before 90 s — record it as not completed.</li>
+        <li>Change the task wording between people.</li>
+        <li>Invent a quote or a number.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Report wording</h2>
+      <p class="muted">n = participants who did <b>both</b> conditions. If you only finish 6, the report says 6. The footer claim updates automatically from saved records.</p>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = "pasang3d_apu_test_v1";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+const blank = () => ({ cond:"A", seconds:0, completed:"yes", e1:0,e2:0,e3:0,e4:0, help:"0",
+  clarity:0, confidence:0, again:0, quote:"", notes:"", age:"25–34", lang:"BM" });
+
+let draft = blank();
+let running = false, t0 = 0, raf = null;
+let db = load();
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY)) || { records:[], session:{ date: today(), facilitator:"Hani" } }; }
+  catch { return { records:[], session:{ date: today(), facilitator:"Hani" } }; }
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch { return false; } }
+function storageWorks(){
+  try { localStorage.setItem("__p3d_probe","1"); localStorage.removeItem("__p3d_probe"); return true; }
+  catch { return false; }
+}
+function today(){ return new Date().toISOString().slice(0,10); }
+function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),1600); }
+function avg(a){ const v=a.filter(x=>x>0); return v.length ? v.reduce((x,y)=>x+y,0)/v.length : 0; }
+function median(a){ if(!a.length) return 0; const s=[...a].sort((x,y)=>x-y); const m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+function pct(n,d){ return d ? Math.round(n/d*100) : 0; }
+
+/* ---------- participants ---------- */
+function pid(){
+  const ids = new Set(db.records.map(r=>r.participant));
+  let i = 1;
+  while (ids.has("P"+String(i).padStart(2,"0"))) i++;
+  return "P"+String(i).padStart(2,"0");
+}
+function nextConditionFor(p){
+  const recs = db.records.filter(r=>r.participant===p);
+  if (recs.some(r=>r.cond==="A")) return "B";
+  if (recs.some(r=>r.cond==="B")) return "A";
+  const n = parseInt(p.slice(1),10) || 1;
+  return n % 2 === 1 ? "A" : "B";
+}
+
+/* ---------- timer ---------- */
+function paintClock(){
+  $("#clock").innerHTML = draft.seconds.toFixed(1) + '<span style="font-size:22px">s</span>';
+}
+function tick(){
+  draft.seconds = (performance.now()-t0)/1000;
+  paintClock();
+  raf = requestAnimationFrame(tick);
+}
+function startTimer(){
+  if (running) return;
+  running = true; t0 = performance.now() - draft.seconds*1000;
+  $("#startBtn").textContent = "Running…";
+  $("#startBtn").classList.remove("primary");
+  raf = requestAnimationFrame(tick);
+}
+function stopTimer(){
+  running = false; cancelAnimationFrame(raf);
+  $("#startBtn").textContent = "Start";
+  $("#startBtn").classList.add("primary");
+  paintClock();
+}
+function resetTimer(){ stopTimer(); draft.seconds = 0; paintClock(); }
+
+/* ---------- form ---------- */
+function paint(){
+  $("#clock").innerHTML = draft.seconds.toFixed(1) + '<span style="font-size:22px">s</span>';
+  $$(".cond button").forEach(b=>b.classList.toggle("on", b.dataset.cond===draft.cond));
+  ["e1","e2","e3","e4"].forEach(k=>$("#"+k).textContent = draft[k]);
+  $("#help").value = draft.help;
+  $("#completed").value = draft.completed;
+  $("#age").value = draft.age;
+  $("#lang").value = draft.lang;
+  $("#quote").value = draft.quote;
+  $("#notes").value = draft.notes;
+  $$(".scale").forEach(sc=>{
+    const key = sc.dataset.scale;
+    sc.innerHTML = [1,2,3,4,5].map(n=>`<button data-key="${key}" data-val="${n}" class="${draft[key]===n?"on":""}">${n}</button>`).join("");
+  });
+  $("#orderHint").textContent = `${$("#pid").value || "P??"} → ${nextConditionFor($("#pid").value || "P01")} first`;
+  paintRecords();
+}
+
+function paintRecords(){
+  const rows = db.records.map((r,i)=>`<tr class="${r.cond}">
+    <td>${r.participant}</td><td>${r.cond}</td><td>${Number(r.seconds).toFixed(1)}</td>
+    <td>${r.completed}</td><td>${r.e1}</td><td>${r.e2}</td><td>${r.e3}</td><td>${r.e4}</td>
+    <td>${r.help}</td><td>${r.clarity||""}</td><td>${r.confidence||""}</td>
+    <td>${r.age||""}</td><td>${r.lang||""}</td>
+    <td title="${escapeHtml(r.quote)}">${escapeHtml((r.quote||"").slice(0,26))}${(r.quote||"").length>26?"…":""}</td>
+    <td><button class="del" data-del="${i}">×</button></td></tr>`).join("");
+  $("#recTable tbody").innerHTML = rows || `<tr><td colspan="15" class="muted" style="padding:14px">No records yet.</td></tr>`;
+  $("#count").textContent = db.records.length ? `· ${db.records.length}` : "";
+  paintSummary();
+}
+function escapeHtml(s=""){ return s.replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+function summarize(cond){
+  const all = db.records.filter(r=>r.cond===cond);
+  const done = all.filter(r=>r.completed==="yes");
+  return {
+    n: all.length, done: done.length,
+    med: median(all.map(r=>+r.seconds)),
+    errors: all.reduce((a,r)=>a+ +r.e1 + +r.e2 + +r.e3 + +r.e4, 0),
+    orient: all.reduce((a,r)=>a+ +r.e2, 0),
+    conf: avg(all.map(r=>+r.confidence)),
+    clarity: avg(all.map(r=>+r.clarity))
+  };
+}
+
+function paintSummary(){
+  const A = summarize("A"), B = summarize("B");
+  const cell = (label, a, b) => `<div class="stat"><span>${label}</span><div style="display:flex;gap:10px;align-items:baseline">
+      <b style="color:var(--do)">${a}</b><span style="font-size:10px">A</span>
+      <b style="color:var(--go)">${b}</b><span style="font-size:10px">B</span></div></div>`;
+  $("#summary").innerHTML = [
+    cell("Completed", `${A.done}/${A.n}`, `${B.done}/${B.n}`),
+    cell("Median sec", A.med.toFixed(1), B.med.toFixed(1)),
+    cell("Errors total", A.errors, B.errors),
+    cell("Orientation E2", A.orient, B.orient),
+    cell("Confidence /5", A.conf.toFixed(1), B.conf.toFixed(1)),
+    cell("Clarity /5", A.clarity.toFixed(1), B.clarity.toFixed(1))
+  ].join("");
+
+  const n = Math.min(A.n, B.n);
+  if (!n) { $("#claim").textContent = "Fill records for both conditions before writing any claim."; return; }
+  const paired = db.records.filter(r=>r.cond==="A").map(a=>{
+    const b = db.records.find(x=>x.cond==="B" && x.participant===a.participant);
+    return b ? { p:a.participant, a:+a.seconds, b:+b.seconds } : null;
+  }).filter(Boolean);
+  const faster = paired.filter(x=>x.b < x.a).length;
+  $("#claim").innerHTML = `Draft claim (check before pasting): <b>${faster}/${paired.length}</b> participants were faster with 3D. ` +
+    `Median <b>${A.med.toFixed(1)}s</b> (2D) vs <b>${B.med.toFixed(1)}s</b> (3D). ` +
+    `Orientation errors <b>${A.orient}</b> vs <b>${B.orient}</b>. Report n = ${paired.length}, exploratory.`;
+}
+
+/* ---------- events ---------- */
+$("#startBtn").onclick = startTimer;
+$("#resetTimer").onclick = resetTimer;
+$("#doneBtn").onclick = () => { stopTimer(); draft.completed="yes"; $("#completed").value="yes"; toast("Marked done - save the record."); };
+$("#failBtn").onclick = () => { stopTimer(); draft.completed="no"; $("#completed").value="no"; toast("Not completed - 90s cap if still running."); };
+
+$$(".cond button").forEach(b=>b.onclick=()=>{ draft.cond = b.dataset.cond; paint(); });
+$$(".err button").forEach(b=>b.onclick=()=>{ draft[b.dataset.err]++; $("#"+b.dataset.err).textContent = draft[b.dataset.err]; });
+
+$("#help").onchange = e=> draft.help = e.target.value;
+$("#completed").onchange = e=> draft.completed = e.target.value;
+$("#age").onchange = e=> draft.age = e.target.value;
+$("#lang").onchange = e=> draft.lang = e.target.value;
+$("#quote").oninput = e=> draft.quote = e.target.value;
+$("#notes").oninput = e=> draft.notes = e.target.value;
+$("#pid").oninput = ()=>{ $("#orderHint").textContent = `${$("#pid").value || "P??"} → ${nextConditionFor($("#pid").value || "P01")} first`; };
+
+document.addEventListener("click", e=>{
+  const sc = e.target.closest(".scale button");
+  if (sc){ draft[sc.dataset.key] = +sc.dataset.val; paint(); }
+  const del = e.target.closest("[data-del]");
+  if (del){ db.records.splice(+del.dataset.del,1); save(); paintRecords(); }
+});
+
+$("#saveBtn").onclick = ()=>{
+  if (!draft.seconds) { toast("Start the timer first."); return; }
+  const p = $("#pid").value.trim() || pid();
+  db.records.push({ ...draft, participant:p, seconds:+draft.seconds.toFixed(1), at:new Date().toISOString() });
+  const stored = save();
+  if (!stored) {
+    $("#storeState").textContent = "⚠ Storage blocked — export the CSV now, before the next participant.";
+    $("#storeState").style.color = "var(--stop)";
+    toast("Saved in this tab only — export CSV now!");
+  }
+  const next = nextConditionFor(p);
+  const doneBoth = ["A","B"].every(c=>db.records.some(r=>r.participant===p && r.cond===c));
+  if (doneBoth) {
+    // participant finished both → blank form for the next ID
+    draft = blank(); draft.cond = nextConditionFor(pid());
+    toast(`${p} complete. Next: ${pid()}`);
+  } else {
+    draft = blank(); draft.cond = next;
+    toast(`Saved ${p} · ${draft.cond === "A" ? "2D" : "3D"} next`);
+  }
+  resetTimer(); paint(); $("#quote").value=""; $("#notes").value="";
+};
+
+$("#exportCsv").onclick = ()=>{
+  if (!db.records.length) { toast("No records."); return; }
+  const cols = ["participant","cond","seconds","completed","e1","e2","e3","e4","help","clarity","confidence","again","age","lang","quote","notes","at"];
+  const esc = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const csv = [cols.join(","), ...db.records.map(r=>cols.map(c=>esc(r[c])).join(","))].join("\r\n");
+  download("pasang3d-apu-test.csv", csv, "text/csv");
+};
+$("#exportJson").onclick = ()=> download("pasang3d-apu-test.json", JSON.stringify(db,null,2), "application/json");
+
+function download(name, text, mime){
+  const blob = new Blob([text], { type: mime + ";charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast("Downloaded " + name);
+}
+
+$("#printBtn").onclick = ()=> window.print();
+$("#clearBtn").onclick = ()=>{
+  if (!confirm("Delete every record on this device? Export first.")) return;
+  db.records = []; save(); draft = blank(); resetTimer(); paint(); toast("Cleared.");
+};
+
+/* ---------- init ---------- */
+$("#sessionDate").value = db.session.date || today();
+$("#facilitator").value = db.session.facilitator || "Hani";
+$("#sessionDate").onchange = e=>{ db.session.date = e.target.value; save(); };
+$("#facilitator").oninput = e=>{ db.session.facilitator = e.target.value; save(); };
+$("#pid").value = pid();
+draft.cond = nextConditionFor(pid());
+const ok = storageWorks();
+$("#storeState").textContent = ok
+  ? "Local save: on — still export the CSV before the pitch."
+  : "⚠ Local storage is blocked in this browser. Export the CSV after every participant, or open the file in Chrome/Edge.";
+$("#storeState").style.color = ok ? "var(--go)" : "var(--stop)";
+paint();
+</script>
+</body>
+</html>

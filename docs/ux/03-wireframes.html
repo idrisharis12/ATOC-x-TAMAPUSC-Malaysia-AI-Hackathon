@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pasang3D · Zero-language wireframes & visual system</title>
+<style>
+  :root{
+    --ivory:#FBF6EE; --paper:#FFFFFF; --oat:#EFE7DA; --sand:#E3D5BE;
+    --taupe:#8C7B68; --ink:#191613; --ink-soft:#4A4038;
+    --go:#2F5D45; --do:#A8431F; --warn:#8A5A00; --stop:#8C1D18;
+    --info:#1F5D5E; --plum:#6B3F6E;
+    --line:#DCCFBD; --line-strong:#191613;
+    --r-card:22px; --r-btn:18px;
+    --shadow:0 18px 40px rgba(60,44,30,.10);
+    --ui:17px;
+    --font:-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  }
+  .big{
+    --ivory:#FFFDF7; --paper:#FFFFFF; --oat:#F4EEE3; --sand:#E7DCC9;
+    --ink:#000000; --ink-soft:#111111; --taupe:#5C4B3C;
+    --go:#1E4430; --do:#8A3316; --warn:#6B4400; --stop:#6E1512;
+    --info:#164B4C; --plum:#543055;
+    --line:#000000; --line-strong:#000000;
+    --shadow:none;
+    --ui:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#EDE5D8;color:var(--ink);font-family:var(--font);}
+  body{padding:0 0 64px;}
+  button{font-family:inherit;cursor:pointer}
+  h1,h2,h3,p{margin:0}
+
+  /* ---------- top chrome ---------- */
+  .topbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+    justify-content:space-between;padding:12px 20px;background:rgba(251,246,238,.94);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+  .brand{display:flex;align-items:baseline;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+  .brand small{font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .seg{display:inline-flex;background:var(--oat);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .seg button{border:0;background:transparent;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .chk{display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:600;color:var(--ink-soft);user-select:none}
+  .ghostbtn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600}
+
+  /* ---------- stage ---------- */
+  .stage{display:grid;gap:36px;padding:28px 20px 0;justify-content:center;grid-template-columns:390px minmax(0,1040px);align-items:start;max-width:1560px;margin:0 auto}
+  .stage.only-mobile{grid-template-columns:390px}
+  .stage.only-desktop{grid-template-columns:minmax(0,1180px)}
+  .frame-wrap{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:0}
+  .frame-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6F6152;font-weight:700}
+
+  .phone{width:390px;height:min(844px, calc(100vh - 150px));min-height:420px;background:#12100E;border-radius:46px;padding:10px;box-shadow:var(--shadow);flex:0 0 auto}
+  .phone-screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:var(--ivory)}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:116px;height:22px;background:#12100E;border-radius:999px;z-index:5}
+  .browser{width:100%;min-width:0;background:#12100E;border-radius:18px;padding:10px 10px 12px;box-shadow:var(--shadow)}
+  .chrome{display:flex;align-items:center;gap:8px;padding:2px 6px 10px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#5b5248}
+  .url{margin-left:8px;flex:1;background:#241f1a;color:#c9beb3;border-radius:8px;font-size:11px;padding:6px 10px;font-family:ui-monospace,Consolas,monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .browser-screen{border-radius:10px;overflow:hidden;background:var(--ivory);height:min(760px, calc(100vh - 190px));min-height:400px;display:flex;flex-direction:column}
+
+  /* ---------- app ---------- */
+  .app{display:flex;flex-direction:column;height:100%;background:var(--ivory);color:var(--ink);font-size:var(--ui);position:relative;overflow:hidden}
+  .app.big{font-size:var(--ui)}
+  .app-head{display:flex;align-items:center;gap:10px;padding:14px 16px;padding-top:34px;border-bottom:1px solid var(--line);flex:0 0 auto;background:var(--ivory)}
+  .app.desktop .app-head{padding:16px 22px;padding-top:16px}
+  .head-title{flex:1;min-width:0}
+  .head-title b{display:block;font-size:16px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head-title span{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;flex:0 0 auto}
+  .iconbtn svg{width:20px;height:20px}
+  .stepcount{font-variant-numeric:tabular-nums;font-weight:800;font-size:14px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 10px}
+
+  .app-body{flex:1;min-height:0;display:flex;overflow:hidden}
+  .app.mobile .app-body{flex-direction:column}
+  .rail{display:none}
+  .app.desktop .rail{display:flex;flex-direction:column;gap:10px;width:236px;flex:0 0 236px;padding:16px;border-right:1px solid var(--line);background:var(--paper);overflow:auto}
+  .rail h4{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .rail .partrow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px}
+  .rail .partrow.on{background:var(--oat)}
+  .rail .partrow small{display:block;font-size:11px;color:var(--ink-soft)}
+  .rail .partrow b{font-size:13px;line-height:1.2}
+
+  .viewer{position:relative;flex:1;min-height:0;background:
+      radial-gradient(120% 90% at 50% 12%, #FFFDF8 0%, var(--ivory) 62%, #F1E8DA 100%);
+      display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .app.mobile .viewer{flex:0 0 44%}
+  .viewer::after{content:"";position:absolute;left:50%;bottom:9%;width:62%;height:9%;transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, rgba(70,50,35,.22), rgba(70,50,35,0) 70%);filter:blur(2px);pointer-events:none}
+
+  .scene{position:relative;width:min(78%,330px);aspect-ratio:1/.86;perspective:900px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .app.desktop .scene{width:min(52%,360px)}
+  .scene:active{cursor:grabbing}
+  .obj{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(12deg) rotateY(var(--ry,0deg)) rotateZ(-4deg);transition:transform .08s linear}
+  .scene.dragging .obj{transition:none}
+  .face{position:absolute;inset:0;backface-visibility:hidden;display:grid;place-items:center}
+  .face svg{width:100%;height:100%;overflow:visible}
+  .face-front{transform:translateZ(7px)}
+  .face-back{transform:rotateY(180deg) translateZ(7px)}
+  .edge{position:absolute;inset:0;transform-style:preserve-3d}
+  .edge i{position:absolute;display:block;background:#C9AE94;border:1px solid #8C6E52}
+
+  .ghost{position:absolute;inset:0;opacity:0;transition:opacity .25s ease;pointer-events:none;display:grid;place-items:center}
+  .ghost svg{width:100%;height:100%}
+  .scene.misaligned .ghost{opacity:.9}
+  .scene.misaligned .ghost svg{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:.95}}
+
+  .viewer-tools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
+    background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:999px;padding:6px;backdrop-filter:blur(6px);max-width:calc(100% - 24px)}
+  .tool{display:inline-flex;gap:6px;align-items:center;border:0;background:transparent;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+  .tool[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .tool svg{width:16px;height:16px}
+  .rotwrap{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;color:var(--ink-soft);backdrop-filter:blur(6px);z-index:3}
+  .rotwrap input{width:96px;accent-color:var(--do)}
+  .rotwrap b{font-variant-numeric:tabular-nums;color:var(--ink);min-width:38px;text-align:right}
+
+  .alertstrip{position:absolute;top:58px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;
+    background:var(--warn);color:#fff;border-radius:10px;padding:6px 10px;font-size:11px;line-height:1.25;font-weight:700;max-width:88%;box-shadow:0 8px 20px rgba(0,0,0,.18);z-index:2}
+  .alertstrip svg{width:15px;height:15px;flex:0 0 auto}
+  .scene.misaligned ~ .alertstrip{display:flex}
+
+  /* bottom sheet */
+  .sheet{flex:0 0 auto;background:var(--paper);border-top:1px solid var(--line);border-radius:24px 24px 0 0;
+    padding:14px 16px 12px;box-shadow:0 -12px 30px rgba(60,44,30,.07);z-index:6}
+  .app.desktop .sheet{width:350px;flex:0 0 350px;border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:22px;margin:14px 14px 14px 0;overflow:auto;box-shadow:var(--shadow)}
+  .sheet-grab{width:40px;height:4px;border-radius:999px;background:var(--sand);margin:0 auto 10px}
+  .app.desktop .sheet-grab{display:none}
+  .badge-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .badge{width:34px;height:34px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;flex:0 0 auto;
+    font-variant-numeric:tabular-nums;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+  .big .badge{width:42px;height:42px;font-size:21px}
+  .b-circle{border-radius:50%}
+  .b-square{border-radius:9px}
+  .b-diamond{transform:rotate(45deg);border-radius:7px;margin:0 5px}
+  .b-diamond span{transform:rotate(-45deg)}
+  .b-tri{clip-path:polygon(50% 4%,96% 92%,4% 92%);border-radius:0;padding-top:7px}
+  .part-name{font-size:15px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+  .part-sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .inst{font-size:16px;line-height:1.45;margin:8px 0 12px;color:var(--ink)}
+  .big .inst{font-size:19px}
+  .actionrow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .acticon{width:44px;height:44px;border-radius:14px;background:var(--oat);display:grid;place-items:center;border:1px solid var(--line)}
+  .acticon svg{width:24px;height:24px}
+  .actlabel{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+  .btnrow{display:flex;gap:10px;align-items:center}
+  .btn{border:1px solid var(--ink);border-radius:var(--r-btn);padding:15px 18px;font-size:16px;font-weight:800;min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:var(--ink)}
+  .btn.primary{flex:1;background:var(--do);border-color:var(--do);color:#fff}
+  .btn.primary.go{background:var(--go);border-color:var(--go)}
+  .btn.ghost{flex:0 0 auto;width:56px;padding:0}
+  .btn svg{width:20px;height:20px}
+  .big .btn{min-height:64px;font-size:18px}
+
+  .dots{display:flex;gap:6px;align-items:center;justify-content:center}
+  .dotstep{width:9px;height:9px;border-radius:50%;border:2px solid var(--taupe);background:transparent}
+  .dotstep.complete{background:var(--go);border-color:var(--go)}
+  .dotstep.now{width:22px;border-radius:999px;background:var(--ink);border-color:var(--ink)}
+
+  .warncard{display:flex;gap:9px;align-items:flex-start;background:#FBF0D8;border:1px solid var(--warn);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.35;color:#4B3200}
+  .warncard svg{width:18px;height:18px;flex:0 0 auto;color:var(--warn)}
+
+  /* home */
+  .home{padding:8px 16px 18px;overflow:auto;flex:1}
+  .app.desktop .home{max-width:900px;margin:0 auto;padding:26px 30px}
+  .home h2{font-size:26px;letter-spacing:-.02em;line-height:1.12}
+  .app.desktop .home h2{font-size:34px}
+  .home p.lead{color:var(--ink-soft);font-size:14px;margin-top:6px;line-height:1.45}
+  .objgrid{display:grid;gap:10px;margin-top:16px}
+  .app.desktop .objgrid{grid-template-columns:1fr 1fr;gap:14px}
+  .card{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);padding:12px;box-shadow:0 6px 16px rgba(60,44,30,.05)}
+  .card.on{border:2px solid var(--ink)}
+  .thumb{width:64px;height:64px;border-radius:14px;background:var(--oat);display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+  .thumb svg{width:54px;height:54px}
+  .card b{display:block;font-size:15px;line-height:1.2}
+  .card small{display:block;color:var(--ink-soft);font-size:12px;margin-top:3px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:6px 9px;color:var(--ink-soft);background:var(--oat)}
+  .chip.live{background:#E2ECE3;border-color:#B9CDBB;color:#22432E}
+
+  /* gate overlay */
+  .gate{position:absolute;inset:0;background:rgba(25,22,19,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:20}
+  .app.desktop .gate{align-items:center}
+  .gate-card{background:var(--paper);border-radius:22px;padding:14px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .gate-card h3{font-size:18px;letter-spacing:-.01em}
+  .gate-card p{font-size:13px;color:var(--ink-soft);margin-top:4px}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;align-items:start}
+  .compare figure{margin:0;background:var(--ivory);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;align-self:start}
+  .compare figcaption{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-top:4px}
+  .compare svg{width:100%;height:68px}
+  .gate-actions{display:flex;gap:8px}
+  .gate-actions .btn{flex:1;padding:13px;min-height:52px;font-size:15px}
+  .gate-actions .no{border-color:var(--warn);color:var(--warn)}
+  .gate-actions .yes{background:var(--go);border-color:var(--go);color:#fff}
+  .gate .nope{display:none;margin-top:10px;background:#FBF0D8;border:1px solid var(--warn);border-radius:12px;padding:10px;font-size:13px;color:#4B3200}
+  .gate[data-state="nope"] .nope{display:block}
+
+  /* done */
+  .done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;overflow:auto}
+  .donemark{width:96px;height:96px;border-radius:50%;background:var(--go);display:grid;place-items:center;color:#fff}
+  .donemark svg{width:52px;height:52px}
+  .done h2{font-size:28px;letter-spacing:-.02em}
+  .done p{color:var(--ink-soft);font-size:14px;max-width:34ch}
+  .saved{display:flex;gap:18px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-top:6px}
+  .saved div{text-align:center}
+  .saved b{display:block;font-size:22px;color:var(--go);font-variant-numeric:tabular-nums}
+  .saved span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
+
+  /* spec notes */
+  .spec{max-width:1560px;margin:26px auto 0;padding:0 20px}
+  .spec-inner{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .spec h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px}
+  .spec ol{margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:var(--ink)}
+  .spec ol li{margin-bottom:8px}
+  .spec .k{font-weight:700}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .sw{width:54px}
+  .sw i{display:block;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
+  .sw span{font-size:10px;color:var(--ink-soft)}
+
+  @media (max-width:1180px){
+    .stage{grid-template-columns:1fr;justify-items:center}
+    .spec-inner{grid-template-columns:1fr}
+  }
+
+  /* ---------- print / PDF pack ---------- */
+  .printdoc{display:none;background:#fff;color:var(--ink);font-family:var(--font)}
+  body.printing .topbar,body.printing .stage,body.printing .spec{display:none!important}
+  body.printing .printdoc{display:block;padding:14px}
+  .ppage{width:277mm;min-height:190mm;margin:0 auto 8mm;position:relative;padding:0 0 6mm;page-break-after:always;break-after:page}
+  .phead{display:flex;gap:10px;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:7px}
+  .pnum{font-weight:800;font-size:11px;border:1px solid var(--ink);border-radius:999px;padding:3px 9px;margin-top:2px;white-space:nowrap}
+  .phead h2{font-size:20px;letter-spacing:-.02em;line-height:1.15}
+  .phead p{font-size:11px;color:var(--ink-soft);margin-top:2px;line-height:1.35}
+  .prow{display:grid;grid-template-columns:100mm 1fr;gap:7mm;align-items:start}
+  .plabel{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--ink-soft);margin-bottom:3px}
+  .pnotes{columns:2;column-gap:8mm;font-size:10px;line-height:1.4;margin:3.5mm 0 0;padding-left:4mm}
+  .pnotes li{margin-bottom:5px;break-inside:avoid}
+  body.printing .phone{width:100mm;height:136mm;padding:2.5mm;border-radius:9mm;box-shadow:none;border:1px solid #ddd}
+  body.printing .phone-screen{border-radius:6mm}
+  body.printing .notch{width:26mm;height:4.5mm;top:1.5mm}
+  body.printing .app-head{padding-top:7mm}
+  body.printing .browser-screen{height:136mm}
+  body.printing .browser{padding:2mm 2mm 2.5mm;border-radius:3mm;box-shadow:none}
+  body.printing .app.desktop .rail{width:31mm;flex-basis:31mm;padding:2.5mm}
+  body.printing .app.desktop .sheet{width:46mm;flex-basis:46mm;margin:2.5mm;padding:2.5mm;border-radius:4mm}
+  body.printing .app.desktop .scene{width:88%}
+  body.printing .app.desktop .inst{font-size:12px}
+  body.printing .app.desktop .part-name{font-size:11px}
+  body.printing .app.desktop .stepcount{font-size:10px;padding:4px 7px}
+  body.printing .app.desktop .rail .partrow b{font-size:10px}
+  body.printing .app.desktop .rail .partrow small{display:none}
+  body.printing .app.desktop .btn{min-height:34px;font-size:11px;padding:8px}
+  body.printing .app.desktop .acticon{width:30px;height:30px}
+  body.printing .app.desktop .app-head{padding:2.5mm}
+  body.printing .app.desktop .head-title b{font-size:12px}
+  body.printing .app.desktop .head-title span{font-size:9px}
+  body.printing .app.mobile .home{overflow:hidden;padding:6px 12px 10px}
+  body.printing .app.mobile .home h2{font-size:21px}
+  body.printing .app.mobile .home p.lead{font-size:11px;margin-top:4px;line-height:1.35}
+  body.printing .app.mobile .objgrid{gap:6px;margin-top:9px}
+  body.printing .app.mobile .card{padding:8px;border-radius:14px}
+  body.printing .app.mobile .thumb{width:46px;height:46px;border-radius:10px}
+  body.printing .app.mobile .card b{font-size:13px}
+  body.printing .app.mobile .card small{font-size:10px}
+  body.printing .app.mobile .chips{margin-top:8px}
+  body.printing .app.mobile .chip{font-size:9px;padding:4px 7px}
+  body.printing .app.mobile .viewer{flex:0 0 38%}
+  body.printing .app.mobile .sheet{padding:8px 10px 6px;border-radius:16px 16px 0 0}
+  body.printing .app.mobile .sheet-grab{margin-bottom:6px}
+  body.printing .app.mobile .badge{width:28px;height:28px;font-size:14px}
+  body.printing .app.mobile .part-name{font-size:13px}
+  body.printing .app.mobile .part-sub{font-size:9px}
+  body.printing .app.mobile .inst{font-size:13px;line-height:1.35;margin:5px 0 7px}
+  body.printing .app.mobile .actionrow{margin-bottom:7px;gap:7px}
+  body.printing .app.mobile .acticon{width:32px;height:32px;border-radius:10px}
+  body.printing .app.mobile .btnrow{gap:7px}
+  body.printing .app.mobile .btn{min-height:40px;font-size:13px;padding:8px 10px;border-radius:12px}
+  body.printing .app.mobile .btn.ghost{width:40px}
+  body.printing .app.mobile .dots span.dotstep{width:8px;height:8px}
+  body.printing .app.mobile .dots span.dotstep.now{width:18px}
+  body.printing .app.mobile .app-head{padding:8px 10px;padding-top:7mm}
+  body.printing .app.mobile .head-title b{font-size:13px}
+  body.printing .app.mobile .head-title span{font-size:9px}
+  body.printing .app.mobile .stepcount{font-size:10px;padding:3px 6px}
+  body.printing .app.mobile .iconbtn{width:30px;height:30px;border-radius:9px}
+  body.printing .app.mobile .iconbtn svg{width:15px;height:15px}
+  body.printing .app.mobile .viewer-tools{padding:3px;bottom:6px}
+  body.printing .app.mobile .tool{font-size:9px;padding:5px 7px}
+  body.printing .app.mobile .rotwrap{top:6px;padding:3px 8px;font-size:9px}
+  body.printing .app.mobile .rotwrap input{width:64px}
+  body.printing .app.mobile .alertstrip{top:34px;font-size:9px;padding:4px 7px}
+  body.printing .gate{align-items:center}
+  .pcover{height:190mm;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--ink);padding:12mm}
+  .pcover .kicker{font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:800}
+  .pcover h1{font-size:52px;line-height:.98;letter-spacing:-.04em;margin:6mm 0 3mm}
+  .pcover .tag{font-size:17px;line-height:1.35;max-width:150mm;color:var(--ink-soft)}
+  .pcover .meta{display:flex;gap:14mm;font-size:11px;line-height:1.5}
+  .pcover .meta b{display:block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .pcover .strip{display:flex;gap:0;height:12mm;margin-top:6mm}
+  .pcover .strip i{flex:1}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+  .pcard{background:var(--paper);border:1px solid var(--line);border-radius:4mm;padding:4mm}
+  .pcard h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:3mm}
+  .pcard p,.pcard li{font-size:10.5px;line-height:1.5}
+  .pcard ul{padding-left:4mm;margin:0}
+  .pcheck{list-style:none;padding:0;columns:2;column-gap:8mm}
+  .pcheck li{font-size:10.5px;line-height:1.5;margin-bottom:2.5mm;padding-left:5mm;position:relative;break-inside:avoid}
+  .pcheck li::before{content:"";position:absolute;left:0;top:1.2mm;width:2.6mm;height:2.6mm;border:1.5px solid var(--ink);border-radius:1mm}
+  @media print{
+    @page{size:A4 landscape;margin:9mm}
+    html,body{background:#fff!important}
+    body{padding:0!important}
+    .printdoc{padding:0!important}
+    .ppage{margin:0;width:100%;min-height:0}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">Pasang3D <small>Wireframe &amp; visual system · v1</small></div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Device">
+      <button data-set="device" data-val="both" aria-pressed="true">Both</button>
+      <button data-set="device" data-val="mobile" aria-pressed="false">Mobile</button>
+      <button data-set="device" data-val="desktop" aria-pressed="false">Desktop</button>
+    </div>
+    <div class="seg" role="group" aria-label="Contrast">
+      <button data-set="big" data-val="off" aria-pressed="true">Standard</button>
+      <button data-set="big" data-val="on" aria-pressed="false">Besar &amp; Jelas</button>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button data-set="lang" data-val="en" aria-pressed="true">EN</button>
+      <button data-set="lang" data-val="ms" aria-pressed="false">BM</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="notesToggle" checked> Spec notes</label>
+    <button class="ghostbtn" id="resetBtn">Reset</button>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+<section class="spec" id="spec"></section>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* Data — mirrors web/public/cache/repairs/manifest.json (case 1)      */
+/* ------------------------------------------------------------------ */
+const CASE_ONE = {
+  id: "panasonic-fridge-shelf-clip",
+  name: { en: "Panasonic NR-BL307 shelf", ms: "Rak pintu Panasonic NR-BL307" },
+  steps: [
+    { n: 1, part: "acrylic-bottle-tray", icon: "pull",
+      label: { en: "Bottle tray", ms: "Rak botol" }, shape: "circle", color: "#1F5D5E",
+      text: { en: "Lift the clear tray straight up.", ms: "Angkat rak jernih lurus ke atas." },
+      sub: { en: "Step 1 · unhook the tray", ms: "Langkah 1 · lepaskan rak" } },
+    { n: 2, part: "retaining-pin", icon: "unscrew",
+      label: { en: "Retaining pin", ms: "Pin penahan" }, shape: "square", color: "#4A4038",
+      text: { en: "Pull the vertical pin upward.", ms: "Tarik pin menegak ke atas." },
+      sub: { en: "Step 2 · keep the pin", ms: "Langkah 2 · simpan pin" } },
+    { n: 3, part: "right-locking-bracket", icon: "print-part",
+      label: { en: "Right bracket", ms: "Kurungan kanan" }, shape: "diamond", color: "#A8431F",
+      text: { en: "Rib faces inward. Slide onto the rail.", ms: "Tulang ke dalam. Luncur ke rel." },
+      sub: { en: "Step 3 · printed part", ms: "Langkah 3 · bahagian cetak" },
+      warn: { en: "Orientation: rib must face the tray.", ms: "Arah: tulang mesti menghadap rak." } },
+    { n: 4, part: "door-liner-rail", icon: "snap-in",
+      label: { en: "Door rail", ms: "Rel pintu" }, shape: "tri", color: "#2F5D45",
+      text: { en: "Lower the tray until it clicks.", ms: "Turunkan rak sehingga berbunyi klik." },
+      sub: { en: "Step 4 · press down, not sideways", ms: "Langkah 4 · tekan ke bawah" } }
+  ],
+  saved: "RM 143.40"
+};
+
+const T = {
+  en: { choose: "What are you fixing?", lead: "Pick an object. No reading needed — tap the picture.",
+        scan: "Scan an error code", coming: "Ready", next: "Next", back: "Back", done: "Done",
+        front: "Front", backface: "Back", explode: "Exploded", assembled: "Assembled",
+        before: "Before You Screw", ask: "Is the rib facing the tray?", yourpart: "Your part",
+        expected: "Expected", yes: "Yes, flush", no: "Not yet", nope: "Look again: the rib points into the tray.",
+        savedLbl: "Saved", timeLbl: "Print time", partLbl: "Part", resume: "Step by step",
+        completeTitle: "Shelf fixed", completeBody: "The new bracket is seated and the tray holds.", review: "Review steps" },
+  ms: { choose: "Apa yang rosak?", lead: "Pilih objek. Tak perlu baca — tekan gambar.",
+        scan: "Imbas kod ralat", coming: "Sedia", next: "Seterusnya", back: "Kembali", done: "Siap",
+        front: "Depan", backface: "Belakang", explode: "Pecahkan", assembled: "Pemasangan",
+        before: "Sebelum Skru", ask: "Tulang menghadap rak?", yourpart: "Bahagian anda",
+        expected: "Sepatiutnya", yes: "Ya, rapat", no: "Belum", nope: "Tengok lagi: tulang menghala ke rak.",
+        savedLbl: "Jimat", timeLbl: "Masa cetak", partLbl: "Bahagian", resume: "Langkah demi langkah",
+        completeTitle: "Rak dibaiki", completeBody: "Kurungan baru dipasang dan rak kukuh.", review: "Ulang langkah" }
+};
+
+/* ------------------------------------------------------------------ */
+/* Icons                                                               */
+/* ------------------------------------------------------------------ */
+const S = (p, extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
+const ICON = {
+  pull: S('<path d="M12 4v12"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/>'),
+  unscrew: S('<circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/><path d="M9 3h6"/>'),
+  "print-part": S('<path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M8 16h8v4H8z"/>'),
+  "snap-in": S('<path d="M4 8h6a2 2 0 0 1 2 2v8"/><path d="M4 16h6"/><path d="M16 12l4 0"/><path d="M18 8l4 4-4 4"/>'),
+  align: S('<path d="M4 6h8v5H4z"/><path d="M12 13h8v5h-8z"/><path d="M2 12h20"/>'),
+  rotate: S('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/>'),
+  reset: S('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4h4"/>'),
+  layers: S('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  back: S('<path d="M15 5l-7 7 7 7"/>'),
+  arrow: S('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>'),
+  check: S('<path d="M4 13l5 5L20 6"/>'),
+  warn: S('<path d="M12 3l9 17H3L12 3z"/><path d="M12 9v5"/><path d="M12 17h.01"/>'),
+  gear: S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>')
+};
+
+/* ------------------------------------------------------------------ */
+/* State                                                               */
+/* ------------------------------------------------------------------ */
+const state = {
+  screen: "home",          // home | step | done
+  step: 0,                 // 0..3
+  rot: 0,
+  exploded: false,
+  lang: "en",
+  big: false,
+  device: "both",
+  notes: true,
+  gate: "closed"           // closed | ask | nope
+};
+const t = () => T[state.lang];
+
+/* ------------------------------------------------------------------ */
+/* Artwork — fridge rail + locking bracket, two-sided                  */
+/* ------------------------------------------------------------------ */
+function clipFront(){
+  return `<svg viewBox="0 0 260 220" aria-hidden="true">
+    <defs>
+      <linearGradient id="p1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F3E4D4"/><stop offset="1" stop-color="#DCC3A9"/>
+      </linearGradient>
+    </defs>
+    <!-- rail behind -->
+    <rect x="34" y="44" width="192" height="42" rx="10" fill="#CBB49C" stroke="#8C6E52" stroke-width="2"/>
+    <rect x="46" y="56" width="168" height="8" rx="4" fill="#B79C81"/>
+    <!-- bracket body -->
+    <path d="M66 86h128a12 12 0 0 1 12 12v58a12 12 0 0 1-12 12h-26v-34H92v34H66a12 12 0 0 1-12-12v-58a12 12 0 0 1 12-12z"
+          fill="url(#p1)" stroke="#6B4E36" stroke-width="2.5"/>
+    <!-- dovetail rib (the orientation cue) -->
+    <path d="M104 86l16-26h20l16 26z" fill="#A8431F" stroke="#5E2410" stroke-width="2"/>
+    <path d="M112 86l10-16h16l10 16z" fill="#C65B33"/>
+    <!-- pin channel -->
+    <circle cx="130" cy="122" r="15" fill="#FBF6EE" stroke="#6B4E36" stroke-width="2.5"/>
+    <circle cx="130" cy="122" r="6" fill="#6B4E36"/>
+    <!-- hook lip -->
+    <path d="M92 168h76v8a6 6 0 0 1-6 6H98a6 6 0 0 1-6-6z" fill="#B8997D" stroke="#6B4E36" stroke-width="2"/>
+  </svg>`;
+}
+function clipBack(){
+  return `<svg viewBox="0 0 260 220" aria-hidden="true">
+    <rect x="34" y="44" width="192" height="42" rx="10" fill="#CBB49C" stroke="#8C6E52" stroke-width="2"/>
+    <path d="M66 86h128a12 12 0 0 1 12 12v58a12 12 0 0 1-12 12H66a12 12 0 0 1-12-12v-58a12 12 0 0 1 12-12z"
+          fill="#E4D0BB" stroke="#6B4E36" stroke-width="2.5"/>
+    <g stroke="#B08F70" stroke-width="6" stroke-linecap="round">
+      <path d="M84 110h92"/><path d="M84 132h92"/><path d="M84 154h92"/>
+    </g>
+    <rect x="86" y="96" width="88" height="70" rx="8" fill="none" stroke="#A8431F" stroke-width="2" stroke-dasharray="7 5"/>
+  </svg>`;
+}
+function clipGhost(){
+  return `<svg viewBox="0 0 260 220" aria-hidden="true">
+    <path d="M66 86h128a12 12 0 0 1 12 12v58a12 12 0 0 1-12 12h-26v-34H92v34H66a12 12 0 0 1-12-12v-58a12 12 0 0 1 12-12z"
+          fill="none" stroke="#8A5A00" stroke-width="3" stroke-dasharray="9 7"/>
+    <path d="M104 86l16-26h20l16 26z" fill="none" stroke="#8A5A00" stroke-width="3"/>
+  </svg>`;
+}
+function thumbSVG(kind){
+  return kind === "fan"
+    ? `<svg viewBox="0 0 60 60"><circle cx="30" cy="22" r="14" fill="none" stroke="#4A4038" stroke-width="3"/><path d="M30 36v16M20 52h20" stroke="#4A4038" stroke-width="3" stroke-linecap="round"/><path d="M30 8v6M18 14l4 4M42 14l-4 4" stroke="#8A5A00" stroke-width="2"/></svg>`
+    : kind === "ikea"
+    ? `<svg viewBox="0 0 60 60"><rect x="8" y="30" width="44" height="10" rx="2" fill="#D8C09B" stroke="#6B4E36" stroke-width="2"/><rect x="14" y="14" width="8" height="18" fill="#C4A373" stroke="#6B4E36" stroke-width="2"/><circle cx="38" cy="35" r="4" fill="none" stroke="#4A4038" stroke-width="2"/></svg>`
+    : `<svg viewBox="0 0 60 60"><rect x="10" y="12" width="40" height="10" rx="3" fill="#CBB49C" stroke="#6B4E36" stroke-width="2"/><path d="M18 22h24v10a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="#E4D0BB" stroke="#6B4E36" stroke-width="2"/><path d="M24 22l4-6h4l4 6" fill="#A8431F" stroke="#5E2410" stroke-width="1.5"/></svg>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pieces                                                              */
+/* ------------------------------------------------------------------ */
+function badge(shape, color, n, extraCls=""){
+  const inner = shape === "diamond" ? `<span>${n}</span>` : `${n}`;
+  return `<div class="badge b-${shape}" style="background:${color}" ${extraCls}>${inner}</div>`;
+}
+function stepDot(i){
+  return `<div class="badge b-square" style="background:${CASE_ONE.steps[i].color}">${CASE_ONE.steps[i].n}</div>`;
+}
+
+function viewer(){
+  const st = CASE_ONE.steps[state.step];
+  const misaligned = state.step === 2 && state.rot > 100 && state.rot < 260;
+  return `
+  <div class="viewer">
+    <div class="rotwrap">
+      ${ICON.rotate}
+      <input type="range" min="0" max="360" step="1" value="${state.rot}" data-rotr aria-label="Rotate model">
+      <b data-rotlabel>${state.rot}°</b>
+    </div>
+    <div class="scene ${misaligned ? "misaligned" : ""}" data-scene>
+      <div class="obj" style="--ry:${state.rot}deg">
+        <div class="face face-front">${clipFront()}</div>
+        <div class="face face-back">${clipBack()}</div>
+      </div>
+      <div class="ghost">${clipGhost()}</div>
+    </div>
+    <div class="alertstrip">${ICON.warn} ${st.warn ? st.warn[state.lang] : ""}</div>
+    <div class="viewer-tools">
+      <button class="tool" data-act="explode" aria-pressed="${state.exploded}">${ICON.layers} ${state.exploded ? t().assembled : t().explode}</button>
+      <button class="tool" data-act="face" aria-pressed="false">${ICON.rotate} <span data-facelabel>${state.rot > 90 && state.rot < 270 ? t().backface : t().front}</span></button>
+      <button class="tool" data-act="reset" aria-pressed="false">${ICON.reset}</button>
+    </div>
+  </div>`;
+}
+
+function rail(){
+  if (state.screen !== "step") return "";
+  return `<aside class="rail">
+    <h4>${t().partLbl}</h4>
+    ${CASE_ONE.steps.map((s,i)=>`
+      <div class="partrow ${i===state.step?"on":""}">
+        ${badge(s.shape, s.color, s.n)}
+        <div><b>${s.label[state.lang]}</b><small>${s.part}</small></div>
+      </div>`).join("")}
+    <div style="margin-top:auto;font-size:11px;color:var(--ink-soft);line-height:1.4">
+      Badge = colour + shape + number. Repeat it on the physical part.
+    </div>
+  </aside>`;
+}
+
+function header(){
+  if (state.screen === "home") {
+    return `<div class="app-head">
+      <div class="head-title"><b>Pasang3D</b><span>${t().resume}</span></div>
+      <button class="iconbtn" data-act="big" aria-label="Accessibility mode">${ICON.gear}</button>
+    </div>`;
+  }
+  if (state.screen === "done") {
+    return `<div class="app-head"><div class="head-title"><b>${t().completeTitle}</b><span>${CASE_ONE.name[state.lang]}</span></div></div>`;
+  }
+  const st = CASE_ONE.steps[state.step];
+  return `<div class="app-head">
+    <button class="iconbtn" data-act="home" aria-label="${t().back}">${ICON.back}</button>
+    <div class="head-title"><b>${CASE_ONE.name[state.lang]}</b><span>${st.sub[state.lang]}</span></div>
+    <span class="stepcount">${st.n}/4</span>
+    <button class="iconbtn" data-act="big" aria-label="Accessibility mode">${ICON.gear}</button>
+  </div>`;
+}
+
+function sheet(){
+  const st = CASE_ONE.steps[state.step];
+  return `<section class="sheet">
+    <div class="sheet-grab"></div>
+    <div class="badge-row">
+      ${badge(st.shape, st.color, st.n)}
+      <div>
+        <div class="part-name">${st.label[state.lang]}</div>
+        <div class="part-sub">${st.part}</div>
+      </div>
+    </div>
+    ${st.warn ? `<div class="warncard">${ICON.warn}<div>${st.warn[state.lang]}</div></div>` : ""}
+    <p class="inst">${st.text[state.lang]}</p>
+    <div class="actionrow">
+      <div class="acticon">${ICON[st.icon] || ICON.align}</div>
+      <div class="actlabel">${st.icon.replace("-", " ")}</div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" data-act="prev" aria-label="${t().back}">${ICON.back}</button>
+      <button class="btn primary ${state.step===3?"go":""}" data-act="next">${state.step===3 ? t().done : t().next} ${ICON.arrow}</button>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:10px">
+      <div class="dots">${CASE_ONE.steps.map((s,i)=>`<span class="dotstep ${i<state.step?"complete":i===state.step?"now":""}"></span>`).join("")}</div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--ink-soft);margin-top:6px">Step ${state.step+1} of 4</div>
+  </section>`;
+}
+
+function gate(){
+  if (state.gate === "closed") return "";
+  return `<div class="gate" data-state="${state.gate}">
+    <div class="gate-card">
+      <h3>${t().before}</h3>
+      <p>${t().ask}</p>
+      <div class="compare">
+        <figure>${clipFront()}<figcaption>${t().yourpart}</figcaption></figure>
+        <figure>${clipGhost()}${clipFront()}<figcaption>${t().expected}</figcaption></figure>
+      </div>
+      <div class="gate-actions">
+        <button class="btn no" data-act="notyet">${t().no}</button>
+        <button class="btn yes" data-act="yes">${t().yes}</button>
+      </div>
+      <div class="nope">${t().nope}</div>
+    </div>
+  </div>`;
+}
+
+function home(){
+  const cards = [
+    { kind:"fridge", title:{en:"Fridge shelf clip", ms:"Klip rak peti sejuk"}, sub:"Panasonic NR-BL307", on:true },
+    { kind:"fan", title:{en:"Fan neck", ms:"Leher kipas"}, sub:"Khind SF1682", on:false },
+    { kind:"ikea", title:{en:"Flat-pack joint", ms:"Sambungan kabinet"}, sub:"IKEA LACK cam", on:false },
+    { kind:"fridge", title:{en:"Error code", ms:"Kod ralat"}, sub:"WM E-21 · E-03", on:false }
+  ];
+  return `<div class="home">
+    <h2>${t().choose}</h2>
+    <p class="lead">${t().lead}</p>
+    <div class="objgrid">
+      ${cards.map(c=>`<button class="card ${c.on?"on":""}" data-act="${c.on?"start":"soon"}">
+        <span class="thumb">${c.kind==="fridge"&&c.on?clipFront():thumbSVG(c.kind)}</span>
+        <span><b>${c.title[state.lang]}</b><small>${c.sub}</small></span>
+      </button>`).join("")}
+    </div>
+    <div class="chips">
+      <span class="chip live">BM · EN · 中文</span>
+      <span class="chip">No text needed</span>
+      <span class="chip">Offline</span>
+    </div>
+  </div>`;
+}
+
+function done(){
+  return `<div class="done">
+    <div class="donemark">${ICON.check}</div>
+    <h2>${t().completeTitle}</h2>
+    <p>${t().completeBody}</p>
+    <div class="saved">
+      <div><b>${CASE_ONE.saved}</b><span>${t().savedLbl}</span></div>
+      <div><b>18m</b><span>${t().timeLbl}</span></div>
+      <div><b>6.4g</b><span>PLA+</span></div>
+    </div>
+    <button class="btn" data-act="home" style="min-width:220px">${t().review}</button>
+  </div>`;
+}
+
+function appShell(device){
+  const body = state.screen === "home" ? home()
+    : state.screen === "done" ? done()
+    : `<div class="app-body">${rail()}${viewer()}${sheet()}</div>`;
+  return `<div class="app ${device} ${state.big?"big":""}">
+    ${header()}
+    ${body}
+    ${state.screen==="step" ? gate() : ""}
+  </div>`;
+}
+
+function frame(device){
+  if (device === "mobile") {
+    return `<div class="frame-wrap">
+      <span class="frame-label">Mobile · 390 × 844</span>
+      <div class="phone"><div class="phone-screen"><div class="notch"></div>${appShell("mobile")}</div></div>
+    </div>`;
+  }
+  return `<div class="frame-wrap" style="width:100%">
+    <span class="frame-label">Desktop · ≥1280 (3-column)</span>
+    <div class="browser">
+      <div class="chrome"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="url">pasang3d.app/repair/panasonic-fridge-shelf-clip?step=${state.step+1}</span></div>
+      <div class="browser-screen">${appShell("desktop")}</div>
+    </div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Spec notes                                                          */
+/* ------------------------------------------------------------------ */
+const NOTES = {
+  home: [
+    ["One card = one object", "Photo-led cards, 64 px thumbnail, no sentence required. The active case is the only one wired for the test."],
+    ["Zero-language entry", "The screen works with every word hidden: picture, badge colour and position carry the meaning."],
+    ["Language is a fallback", "BM / EN / 中文 toggles exist, but no task depends on them. Tamil users are covered by icons."],
+    ["Error-code path", "E-code diagnosis is a separate module (roadmap) because there is no part to rotate."]
+  ],
+  step: [
+    ["4-step sequence", "Exactly the manifest order: tray → pin → bracket → rail. Never reorder for visual convenience."],
+    ["Badge = colour + shape + number", "Circle / square / diamond / triangle stay identifiable in greyscale and in bright venue light."],
+    ["Rotation is the only gesture", "Drag anywhere in the viewport, or the slider. A front/back chip gives a no-gesture fallback."],
+    ["Orientation cue", "At step 3, rotating to the back dims the face and pulses a dashed ghost of the correct orientation. The user still performs the rotation."],
+    ["Before You Screw gate", "Between alignment and the irreversible snap: two thumbnails, one question, yes / not yet. No numbers, no jargon."],
+    ["Targets & type", "56 px minimum, 64 px in Besar & Jelas; body 17–18 px; labels ≤ 3 words."]
+  ],
+  done: [
+    ["Evidence moment", "This screen is the photo for the pitch deck: object fixed, RM saved, grams of filament, minutes."],
+    ["Close the loop", "Show what was replaced and why — the user leaves able to explain the fix to someone else."]
+  ]
+};
+
+function badgeLegend(){
+  return `<div class="swatches">
+    ${CASE_ONE.steps.map(s=>`<div class="sw"><i style="background:${s.color}"></i><span>${s.n} · ${s.shape}</span></div>`).join("")}
+    <div class="sw"><i style="background:#8A5A00"></i><span>warn 5.93:1</span></div>
+    <div class="sw"><i style="background:#2F5D45"></i><span>go 7.57:1</span></div>
+  </div>`;
+}
+
+function spec(){
+  if (!state.notes) { document.getElementById("spec").innerHTML = ""; return; }
+  const key = state.screen === "step" ? "step" : state.screen;
+  const list = NOTES[key] || [];
+  document.getElementById("spec").innerHTML = `<div class="spec-inner">
+    <div>
+      <h3>Spec notes · ${key === "step" ? "step screen (steps 1–4)" : key}</h3>
+      <ol>${list.map(([k,v])=>`<li><span class="k">${k}.</span> ${v}</li>`).join("")}</ol>
+    </div>
+    <div>
+      <h3>Badge & meaning colours (verified contrast)</h3>
+      ${badgeLegend()}
+      <h3 style="margin-top:16px">Interaction contract</h3>
+      <ol>
+        <li>Drag viewport or slider → rotate 0–360°; front/back chip is the accessible fallback.</li>
+        <li>Exploded toggle separates the part along the manifest <span class="k">explodeVector</span>.</li>
+        <li>Primary action is always the widest bottom button; back is a 56 px ghost.</li>
+        <li>No step is gated on rotation — orientation is confirmed by the Before You Screw check.</li>
+      </ol>
+    </div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Render                                                              */
+/* ------------------------------------------------------------------ */
+function render(){
+  const stage = document.getElementById("stage");
+  const cls = state.device === "mobile" ? "only-mobile" : state.device === "desktop" ? "only-desktop" : "";
+  stage.className = "stage " + cls;
+  stage.innerHTML = state.device === "both"
+    ? frame("mobile") + frame("desktop")
+    : frame(state.device);
+  spec();
+  bindDrag();
+  document.querySelectorAll("[data-set]").forEach(b=>{
+    const set = b.dataset.set, val = b.dataset.val;
+    const on = (set==="device" && state.device===val) || (set==="big" && String(state.big? "on":"off")===val) || (set==="lang" && state.lang===val);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+/* live rotation without re-render */
+function setRot(v){
+  state.rot = ((Math.round(v) % 360) + 360) % 360;
+  document.querySelectorAll("[data-scene]").forEach(sc=>{
+    const obj = sc.querySelector(".obj");
+    if (obj) obj.style.setProperty("--ry", state.rot + "deg");
+    if (state.step === 2) sc.classList.toggle("misaligned", state.rot > 100 && state.rot < 260);
+  });
+  document.querySelectorAll("[data-rotr]").forEach(r=>r.value = state.rot);
+  document.querySelectorAll("[data-rotlabel]").forEach(l=>l.textContent = state.rot + "°");
+  document.querySelectorAll("[data-facelabel]").forEach(l=>l.textContent = state.rot > 90 && state.rot < 270 ? t().backface : t().front);
+}
+
+let drag = null;
+function bindDrag(){
+  document.querySelectorAll("[data-scene]").forEach(sc=>{
+    sc.addEventListener("pointerdown", e=>{
+      if (e.target.closest("input,button")) return;
+      drag = { x: e.clientX, start: state.rot, sc };
+      sc.classList.add("dragging");
+      sc.setPointerCapture?.(e.pointerId);
+    });
+  });
+}
+document.addEventListener("pointermove", e=>{
+  if (!drag) return;
+  setRot(drag.start + (e.clientX - drag.x) * 0.9);
+});
+document.addEventListener("pointerup", ()=>{
+  if (drag) drag.sc.classList.remove("dragging");
+  drag = null;
+});
+
+/* ------------------------------------------------------------------ */
+/* Events                                                              */
+/* ------------------------------------------------------------------ */
+document.addEventListener("input", e=>{
+  if (e.target.matches("[data-rotr]")) setRot(+e.target.value);
+});
+
+document.addEventListener("click", e=>{
+  const setBtn = e.target.closest("[data-set]");
+  if (setBtn){
+    const s = setBtn.dataset.set, v = setBtn.dataset.val;
+    if (s==="device") state.device = v;
+    if (s==="big") state.big = v === "on";
+    if (s==="lang") state.lang = v;
+    render();
+    return;
+  }
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const act = btn.dataset.act;
+
+  if (act === "start") { state.screen="step"; state.step=0; state.rot=0; state.gate="closed"; render(); return; }
+  if (act === "home") { state.screen="home"; state.gate="closed"; render(); return; }
+  if (act === "big") { state.big = !state.big; render(); return; }
+  if (act === "reset") { setRot(0); return; }
+  if (act === "face") { setRot(state.rot > 90 && state.rot < 270 ? 0 : 180); return; }
+  if (act === "explode") { state.exploded = !state.exploded; render(); return; }
+  if (act === "prev") {
+    if (state.step === 0) { state.screen="home"; } else { state.step--; }
+    state.rot = 0; render(); return;
+  }
+  if (act === "next") {
+    if (state.step === 2) { state.gate = "ask"; render(); return; }
+    if (state.step === 3) { state.screen = "done"; state.gate="closed"; render(); return; }
+    state.step++; state.rot = 0; render(); return;
+  }
+  if (act === "yes") {
+    state.gate = "closed"; state.step = 3; state.rot = 0; render(); return;
+  }
+  if (act === "notyet") { state.gate = "nope"; render(); return; }
+  if (act === "soon") {
+    btn.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:240});
+    return;
+  }
+});
+
+document.getElementById("notesToggle").addEventListener("change", e=>{
+  state.notes = e.target.checked; spec();
+});
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  Object.assign(state, { screen:"home", step:0, rot:0, exploded:false, lang:"en", big:false, device:"both", notes:true, gate:"closed" });
+  document.getElementById("notesToggle").checked = true;
+  render();
+});
+
+/* ------------------------------------------------------------------ */
+/* Print / PDF pack — every screen, both form factors                  */
+/* ------------------------------------------------------------------ */
+function snap(device, cfg){
+  const prev = { ...state };
+  Object.assign(state, cfg, { lang: cfg.lang || "en", big: !!cfg.big });
+  const html = appShell(device);
+  Object.assign(state, prev);
+  return html;
+}
+
+function shotRow(cfg){
+  return `<div class="prow">
+    <div>
+      <div class="plabel">Mobile · 390 × 844</div>
+      <div class="phone"><div class="phone-screen"><div class="notch"></div>${snap("mobile", cfg)}</div></div>
+    </div>
+    <div>
+      <div class="plabel">Desktop · 3-column · ≥1280</div>
+      <div class="browser">
+        <div class="chrome"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="url">pasang3d.app/repair/panasonic-fridge-shelf-clip?step=${(cfg.step ?? 0) + 1}</span></div>
+        <div class="browser-screen">${snap("desktop", cfg)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenPage(num, title, desc, cfg, notes){
+  return `<section class="ppage">
+    <div class="phead"><span class="pnum">${num}</span><div><h2>${title}</h2><p>${desc}</p></div></div>
+    ${shotRow(cfg)}
+    <ul class="pnotes">${notes.map(n=>`<li>${n}</li>`).join("")}</ul>
+  </section>`;
+}
+
+function swatch(hex, label, light){
+  return `<div class="sw"><i style="background:${hex};${light?"border:1px solid #CFC0AC":""}"></i><span>${label}</span></div>`;
+}
+
+function renderPrint(){
+  document.body.classList.add("printing");
+
+  const cover = `<section class="ppage pcover">
+    <div>
+      <div class="kicker">ATOX × TAMAPUSC · Hi3D Special Track · Issue #19</div>
+      <h1>Pasang3D<br>Interface pack</h1>
+      <p class="tag">Zero-language repair guidance for non-technical and elderly users.
+      Mobile and desktop wireframes, the colour + shape part-badge system, the step flow,
+      and the alignment gate behind the APU A/B test.</p>
+    </div>
+    <div>
+      <div class="strip">
+        ${["#FBF6EE","#EFE7DA","#E3D5BE","#8C7B68","#6B7F6A","#A8431F","#2F5D45","#1F5D5E","#191613"].map(c=>`<i style="background:${c}"></i>`).join("")}
+      </div>
+      <div class="meta" style="margin-top:8mm">
+        <div><b>Designer</b>Hani · @effahanifkrz</div>
+        <div><b>Build team</b>Haidah · Idris · Nabihah</div>
+        <div><b>Case</b>Panasonic NR-BL307 shelf clip</div>
+        <div><b>Date</b>5 December 2026</div>
+      </div>
+    </div>
+  </section>`;
+
+  const system = `<section class="ppage">
+    <div class="phead"><span class="pnum">02</span><div>
+      <h2>Visual system, in one page</h2>
+      <p>Warm neutrals from the moodboard. Saturated colour is reserved for parts and actions, so colour always means something.</p>
+    </div></div>
+    <div class="pgrid">
+      <div class="pcard">
+        <h3>Palette · contrast on ivory</h3>
+        <div class="swatches">
+          ${swatch("#FBF6EE","ivory · bg",1)}
+          ${swatch("#EFE7DA","oat · 14.68:1")}
+          ${swatch("#191613","ink · 16.75:1")}
+          ${swatch("#4A4038","ink-soft · 10.09:1")}
+          ${swatch("#A8431F","do · 6.02:1")}
+          ${swatch("#2F5D45","go · 7.57:1")}
+          ${swatch("#8A5A00","warn · 5.93:1")}
+          ${swatch("#1F5D5E","info · 7.54:1")}
+          ${swatch("#6B3F6E","plum · 8.20:1")}
+        </div>
+        <p style="margin-top:3mm">Taupe <b>#8C7B68</b> is decorative only (3.79:1) — never body text.
+        Every pair above passes WCAG AA with white text.</p>
+      </div>
+      <div class="pcard">
+        <h3>Part badges · colour + shape + number</h3>
+        <div style="display:flex;gap:6mm;align-items:center;margin:2mm 0 3mm">
+          ${CASE_ONE.steps.map(s=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2mm">${badge(s.shape,s.color,s.n)}<span style="font-size:9px">${s.label.en}</span></div>`).join("")}
+        </div>
+        <p>Lose colour (greyscale print, glare, colour-blindness) and the shape still identifies the
+        part. Lose the label (low literacy, Tamil, no reading) and the number + shape still work.
+        The same badge is printed on the part bag, so the screen maps to the physical pile.</p>
+      </div>
+      <div class="pcard">
+        <h3>Action icons · closed set of five</h3>
+        <div style="display:flex;gap:5mm;flex-wrap:wrap;margin-top:1mm">
+          ${["unscrew","pull","align","snap-in","print-part"].map(k=>`<div style="text-align:center;width:22mm">
+            <div class="acticon" style="margin:0 auto 1.5mm">${ICON[k]}</div>
+            <span style="font-size:9px">${k.replace("-"," ")}</span></div>`).join("")}
+        </div>
+        <p style="margin-top:3mm">28 px stroke 2.5, ink on ivory. Never colour-only. Rotation is the
+        only gesture; the front/back chip is the accessible fallback.</p>
+      </div>
+      <div class="pcard">
+        <h3>Rules</h3>
+        <ul>
+          <li>Visual before verbal — the model explains, text confirms.</li>
+          <li>One action per screen. Never two decisions.</li>
+          <li>Max four badges per step; five means split the step.</li>
+          <li>56 px targets, 64 px in <b>Besar &amp; Jelas</b> mode.</li>
+          <li>Confirm <b>before</b> the snap/screw, never after.</li>
+          <li>No dead ends: back, replay and “show me” always reachable.</li>
+          <li>Full flow must work with <b>all text hidden</b> and sound off.</li>
+        </ul>
+      </div>
+    </div>
+  </section>`;
+
+  const homePage = screenPage("03", "Choose the object", 
+    "Picture-led entry. The screen is usable with every word hidden — image, position and badge carry the meaning.",
+    { screen:"home" },
+    ["Three seeded cases (fridge, fan, flat-pack) plus the error-code module.",
+     "No sentence required to start: the active card is the only one wired for the test.",
+     "BM / EN / 中文 exists as a fallback, not a dependency; Tamil users are covered by icons.",
+     "Offline chip is a real differentiator — keep it visible, not buried in telemetry."]);
+
+  const step1 = screenPage("04", "Step 1 · identify and lift",
+    "The tray is the target. One verb, one part, one direction; the rest of the model stays quiet.",
+    { screen:"step", step:0, rot:0 },
+    ["Badge ① circle/teal is repeated on the model, the card and the physical part tag.",
+     "Lift arrow shows the exit direction, not just “up”.",
+     "“Step 1 of 4” in the header and as dots — numbers, not dots alone.",
+     "56 px back target; the primary action is in the bottom third for one-hand use."]);
+
+  const step2 = screenPage("05", "Step 2 · remove the pin",
+    "The reused pin. Users must know it is kept, not discarded — the icon and the two-word label do that.",
+    { screen:"step", step:1, rot:0 },
+    ["Icon `unscrew` + pull direction; no sentence needed.",
+     "Part ② square/ink is the only saturated element in the viewer.",
+     "Progress dots are tappable for review but never mark a step complete.",
+     "No step is gated on rotation — the front/back chip is always available."]);
+
+  const step3 = screenPage("06", "Step 3 · orientation (the money screen)",
+    "Rotate past 90° and the app shows the back face dimmed, with a dashed ghost of the correct orientation.",
+    { screen:"step", step:2, rot:150 },
+    ["Orientation Mistake Alert: ghost outline + 4-word cue; the user still performs the rotation.",
+     "The rib is the only orange element — the same orange as the broken target in the manifest.",
+     "Never auto-correct the model: the correction must be the user’s action.",
+     "At 150° the front is still partly visible — that is deliberate, it teaches the flip."]);
+
+  const gatePage = screenPage("07", "Step 3b · “Before You Screw” gate",
+    "One question before the irreversible action: two thumbnails, yes / not yet. Two seconds that prevent a snapped clip.",
+    { screen:"step", step:2, rot:0, gate:"ask" },
+    ["Appears between alignment and the snap/screw — never after.",
+     "“Not yet” returns to the same step with the correct face highlighted; it never punishes.",
+     "No numbers, no torque values, no jargon — “Flush?” / “Rapat?”.",
+     "This is the measurable feature: count gate rejections and broken parts in condition B."]);
+
+  const step4 = screenPage("08", "Step 4 · click the tray back",
+    "Press down, not sideways. The completion check is a physical click, mirrored by the UI.",
+    { screen:"step", step:3, rot:0 },
+    ["Final step uses the green “go” primary — the only green button in the flow.",
+     "Copy stays at four words, in both languages.",
+     "Physical success criterion: tray holds 1 kg for 3 s, participant says done.",
+     "Then the completion screen gives the pitch photo."]);
+
+  const donePage = screenPage("09", "Completion · the evidence screen",
+    "Object fixed, money saved, filament used, minutes printed. This is the moment the pitch deck photographs.",
+    { screen:"done" },
+    ["RM 143.40 saved vs a new shelf — computed from the seeded printableFix (RM 145 vs RM 1.60).",
+     "Closed loop: the user can explain the fix to someone else afterwards.",
+     "No confetti, no gamification — calm confirmation for an older user.",
+     "Doubles as the “before/after” visual for the submission pack."]);
+
+  const variants = `<section class="ppage">
+    <div class="phead"><span class="pnum">10</span><div>
+      <h2>Language and accessibility variants</h2>
+      <p>The same screen in Bahasa Melayu and in <b>Besar &amp; Jelas</b> mode — not a separate app.</p>
+    </div></div>
+    <div class="prow" style="grid-template-columns:1fr 1fr">
+      <div><div class="plabel">BM · step 3</div>
+        <div class="phone"><div class="phone-screen"><div class="notch"></div>${snap("mobile",{screen:"step",step:2,rot:0,lang:"ms"})}</div></div></div>
+      <div><div class="plabel">Besar &amp; Jelas · step 3</div>
+        <div class="phone"><div class="phone-screen"><div class="notch"></div>${snap("mobile",{screen:"step",step:2,rot:0,big:true})}</div></div></div>
+    </div>
+    <ul class="pnotes">
+      <li><b>Besar &amp; Jelas:</b> warm white, pure black text, 3 px borders, no shadows, type ×1.25, targets ≥64 px, motion off.</li>
+      <li>The switch is one tap on the header gear; no settings page, no account.</li>
+      <li>BM strings are checked to fit two lines at 390 px (longest: “Kurungan Kunci Kanan”).</li>
+      <li>Icons and badges never change between languages — only the words do.</li>
+    </ul>
+  </section>`;
+
+  const a11y = `<section class="ppage">
+    <div class="phead"><span class="pnum">11</span><div>
+      <h2>Accessibility acceptance &amp; hand-off</h2>
+      <p>Checks to run before the 10:45 code freeze, and what each teammate needs.</p>
+    </div></div>
+    <div class="pgrid">
+      <div class="pcard">
+        <h3>Release checklist</h3>
+        <ul class="pcheck">
+          <li>All text pairs ≥ 4.5:1 (approved values on page 02)</li>
+          <li>Every part identifiable in greyscale</li>
+          <li>Targets ≥ 56 px; ≥ 64 px in Big &amp; Clear</li>
+          <li>Full flow works with text hidden and sound off</li>
+          <li>Rotation never the only way to finish a step</li>
+          <li>Honours prefers-reduced-motion</li>
+          <li>One-handed: primary actions in bottom third</li>
+          <li>Keyboard reaches viewer, dots, back/next; 3 px focus ring</li>
+          <li>Screen reader gets a text alternative per step</li>
+          <li>Longest BM string fits two lines at 390 px</li>
+        </ul>
+      </div>
+      <div class="pcard">
+        <h3>Who needs what</h3>
+        <ul>
+          <li><b>Haidah (React):</b> tokens and component mapping on page 02; badges, gate, Big &amp; Clear are the three build items.</li>
+          <li><b>Idris (engine):</b> keep <code>explodeVector</code> and <code>jointType</code> in the manifest — the orientation cue reads them.</li>
+          <li><b>Nabihah (backend):</b> E-code path stays a separate diagnosis module; no part rotation required.</li>
+          <li><b>Hani (research):</b> the APU A/B kit uses <code>05b-test-logger.html</code>; numbers go to page 7 of the deck.</li>
+        </ul>
+        <p style="margin-top:3mm"><b>Files:</b> docs/ux/01–06 · interactive wireframes in <code>03-wireframes.html</code> · test logger in <code>05b-test-logger.html</code>.</p>
+      </div>
+    </div>
+    <div class="pcard" style="margin-top:6mm">
+      <h3>The one-line brief</h3>
+      <p style="font-size:15px;line-height:1.4">The manual shows the part. It never shows the relationship.
+      Pasang3D makes the relationship visible — and checks it before the clip snaps.</p>
+    </div>
+  </section>`;
+
+  const doc = document.createElement("div");
+  doc.className = "printdoc";
+  doc.innerHTML = [cover, system, homePage, step1, step2, step3, gatePage, step4, donePage, variants, a11y].join("");
+  document.body.appendChild(doc);
+  window.scrollTo(0, 0);
+}
+
+render();
+if (new URLSearchParams(location.search).has("print")) renderPrint();
+</script>
+</body>
+</html>
