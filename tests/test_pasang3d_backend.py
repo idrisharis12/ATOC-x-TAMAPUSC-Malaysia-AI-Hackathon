@@ -13,9 +13,17 @@ from backend.server import create_server, load_dotenv
 
 
 class TestPasang3DManifestAndAnalyzer(unittest.TestCase):
-    def test_manifest_has_three_complete_trilingual_sessions(self):
+    def test_manifest_has_complete_trilingual_sessions(self):
         sessions = load_manifest()
-        self.assertEqual(len(sessions), 3)
+        # The 3 scenarios from PR #20 stay the minimum bar; new repairs can be added.
+        expected_ids = {
+            "panasonic-fridge-shelf-clip",
+            "khind-fan-neck-joint",
+            "ikea-lack-cam-bracket",
+            "ikea-billy-bookcase",
+        }
+        self.assertGreaterEqual(len(sessions), len(expected_ids))
+        self.assertTrue(expected_ids.issubset({s["id"] for s in sessions}))
 
         for session in sessions:
             part_ids = {p["partId"] for p in session["parts"]}
@@ -91,11 +99,11 @@ class TestPasang3DHttpServer(unittest.TestCase):
         status, health = self._request_json("/api/health")
         self.assertEqual(status, 200)
         self.assertEqual(health["status"], "ok")
-        self.assertEqual(health["cachedRepairs"], 3)
+        self.assertGreaterEqual(health["cachedRepairs"], 4)
 
         status, repairs = self._request_json("/api/repairs")
         self.assertEqual(status, 200)
-        self.assertEqual(len(repairs["sessions"]), 3)
+        self.assertGreaterEqual(len(repairs["sessions"]), 4)
 
         status, analyzed = self._request_json(
             "/api/analyze-repair",

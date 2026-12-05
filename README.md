@@ -80,6 +80,7 @@ npm run dev
 ```
 
 - **Run all backend & CLI unit tests:** `python3 -m unittest discover -s tests -v`
+- **Backend API contract (for frontend integration):** [docs/BACKEND_API.md](docs/BACKEND_API.md) · try it with no keys or credits: `HI3D_MOCK=1 python3 backend/server.py`
 - **Production frontend build check:** `cd web && npm run build`
 
 ## Core Hackathon Deliverables
