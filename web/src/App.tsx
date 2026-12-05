@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Box, Clock, Cpu, Globe, Play, Square } from "lucide-react";
+import { ArrowLeft, BookOpen, Box, Clock, Cpu, Globe, Package, Play, Printer, Square } from "lucide-react";
 import { SEEDED_REPAIRS, matchRepairOffline } from "./data/repairs";
 import type { AnalyzeRepairResponse, LanguageCode, RepairSession } from "./types/repair";
 import { ExplodedViewer } from "./components/ExplodedViewer";
@@ -87,6 +87,8 @@ export default function App() {
   const [lastTelemetry, setLastTelemetry] = useState<string | null>("Instant Cache · <5ms");
   const [stlStatus, setStlStatus] = useState<string | null>(null);
   const [langMenuOpen, setLangMenuOpen] = useState<boolean>(false);
+  const [mobileStudioTab, setMobileStudioTab] = useState<"parts" | "print">("parts");
+  const [useHi3dMesh, setUseHi3dMesh] = useState<boolean>(true);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Built-in APU Saturday A/B User-Test Stopwatch for Hani (#19) Measured Results
@@ -272,17 +274,18 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-ivory text-ink">
-      <header className="sticky top-0 z-30 border-b border-sand/80 bg-ivory/95 px-5 py-3.5 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-sand/80 bg-ivory/95 px-3.5 py-2.5 backdrop-blur sm:px-5 sm:py-3.5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {page === "studio" && (
               <button
                 type="button"
                 onClick={() => setPage("start")}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-sand bg-white px-3 py-2 text-xs font-bold text-ink shadow-sm transition hover:bg-oat"
+                aria-label={copy.backToScanBtn}
+                className="inline-flex h-10 items-center gap-1.5 rounded-2xl border border-sand bg-white px-2.5 text-xs font-bold text-ink shadow-sm transition hover:bg-oat sm:px-3"
               >
                 <ArrowLeft className="h-4 w-4 text-sage-dark" />
-                {copy.backToScanBtn}
+                <span className="hidden sm:inline">{copy.backToScanBtn}</span>
               </button>
             )}
             <button
@@ -290,15 +293,15 @@ export default function App() {
               onClick={() => setPage("start")}
               className="flex items-center gap-2.5 text-left"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage text-white shadow-pill">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-sage text-white shadow-pill sm:h-10 sm:w-10">
                 <Box className="h-5 w-5" />
               </div>
-              <h1 className="text-lg font-extrabold tracking-tight text-ink">Pasang3D</h1>
+              <h1 className="text-base font-extrabold tracking-tight text-ink sm:text-lg">Pasang3D</h1>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Featured 1-Click IKEA BILLY 14-Step 3D Manual Launcher */}
+          <div className="flex items-center gap-2">
+            {/* Desktop Quick-Launch & Telemetry Pills (hidden on phone to keep single-row native header) */}
             {sessions.some((s) => s.id === "ikea-billy-bookcase") && (
               <button
                 type="button"
@@ -306,7 +309,7 @@ export default function App() {
                   const billy = sessions.find((s) => s.id === "ikea-billy-bookcase");
                   if (billy) openSessionInStudio(billy);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
+                className={`hidden md:inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
                   page === "studio" && activeSession.id === "ikea-billy-bookcase"
                     ? "bg-sage text-white shadow-pill"
                     : "border border-sand bg-white text-ink hover:bg-oat"
@@ -317,8 +320,8 @@ export default function App() {
               </button>
             )}
 
-            {/* APU Saturday User-Test Stopwatch */}
-            <div className="flex items-center gap-1.5 rounded-2xl border border-sand bg-white px-3 py-1 text-xs">
+            {/* APU Saturday User-Test Stopwatch (desktop/tablet) */}
+            <div className="hidden md:flex items-center gap-1.5 rounded-2xl border border-sand bg-white px-3 py-1 text-xs">
               <Clock className="h-3.5 w-3.5 text-sage" />
               <span className="font-mono font-bold text-ink">{elapsedSec.toFixed(1)}s</span>
               <button
@@ -338,11 +341,11 @@ export default function App() {
               </button>
             </div>
 
-            {/* Dual-Track Demo Switch */}
+            {/* Dual-Track Demo Switch (desktop/tablet) */}
             <button
               type="button"
               onClick={() => setUseLiveBackend((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold transition ${
+              className={`hidden md:inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold transition ${
                 useLiveBackend
                   ? "bg-clay-light text-clay-dark ring-1 ring-clay/35"
                   : "bg-sage-light text-sage-dark ring-1 ring-sage/30"
@@ -404,7 +407,7 @@ export default function App() {
 
       {/* PAGE 1: Dedicated Starting Hub — TnG-Style Scan + QR + Mode Selector */}
       {page === "start" ? (
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-7">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-4 sm:px-5 sm:py-7">
           <RepairScanner
             sessions={sessions}
             activeSessionId={activeSession.id}
@@ -418,58 +421,107 @@ export default function App() {
           />
         </main>
       ) : (
-        /* PAGE 2: Clean Full-Focus 3D Interactive Studio (No Scanner / No QR Clutter) */
-        <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-5 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-8">
-            <div className="rounded-3xl border border-sand/80 bg-white px-5 py-3.5 shadow-editorial">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-extrabold text-ink">{activeSession.applianceName}</h2>
-                <span className="rounded-full bg-oat px-3 py-0.5 text-[11px] font-bold text-taupe-dark">
-                  {activeSession.category}
-                </span>
+        /* PAGE 2: Clean Mobile-First 3D Interactive Studio */
+        <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-3.5 p-3.5 sm:gap-5 sm:p-5 lg:grid-cols-12">
+            <div className="flex flex-col gap-3 sm:gap-4 lg:col-span-8">
+              <div className="rounded-2xl border border-sand/80 bg-white px-4 py-3 shadow-editorial sm:rounded-3xl sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="truncate text-base font-extrabold text-ink">
+                    {activeSession.applianceName}
+                  </h2>
+                  <div className="flex items-center gap-1.5">
+                    {activeSession.splitGlbUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setUseHi3dMesh((v) => !v)}
+                        className="rounded-full border border-sand bg-oat px-3 py-1 text-[11px] font-bold text-ink transition hover:bg-sage hover:text-white"
+                      >
+                        {useHi3dMesh ? "Hi3D Real 3D" : "Simple 3D"}
+                      </button>
+                    )}
+                    {activeSession.hi3dModelPageUrl && (
+                      <a
+                        href={activeSession.hi3dModelPageUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full bg-sage-light px-2.5 py-1 text-[10px] font-bold text-sage-dark ring-1 ring-sage/25 hover:bg-sage hover:text-white"
+                      >
+                        Hi3D ↗
+                      </a>
+                    )}
+                  </div>
+                </div>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-taupe-dark">{activeSession.summary[language]}</p>
+              <div className="flex-1">
+                <ExplodedViewer
+                  session={activeSession}
+                  language={language}
+                  useHi3dMesh={useHi3dMesh}
+                  currentStepNumber={activeSession.steps[activeStepIndex]?.stepNumber ?? 1}
+                  totalSteps={activeSession.steps.length}
+                  canUndoStep={activeStepIndex > 0}
+                  canDoStep={activeStepIndex < activeSession.steps.length - 1}
+                  onUndoStep={handleUndoStep}
+                  onDoStep={handleDoStep}
+                  explodePct={explodePct}
+                  onExplodePctChange={setExplodePct}
+                  activePartId={activePartId}
+                  onRegisterStlExporter={handleRegisterStlExporter}
+                />
+              </div>
             </div>
-            <div className="flex-1">
-              <ExplodedViewer
-                session={activeSession}
-                language={language}
-                currentStepNumber={activeSession.steps[activeStepIndex]?.stepNumber ?? 1}
-                totalSteps={activeSession.steps.length}
-                canUndoStep={activeStepIndex > 0}
-                canDoStep={activeStepIndex < activeSession.steps.length - 1}
-                onUndoStep={handleUndoStep}
-                onDoStep={handleDoStep}
-                explodePct={explodePct}
-                onExplodePctChange={setExplodePct}
-                activePartId={activePartId}
-                onSelectPart={handleSelectPartFrom3D}
-                onRegisterStlExporter={handleRegisterStlExporter}
-              />
-            </div>
-          </div>
 
-          <div className="flex flex-col gap-5 lg:col-span-4">
-            <StepTimeline
-              parts={activeSession.parts}
-              steps={activeSession.steps}
-              activeStepIndex={activeStepIndex}
-              activePartId={activePartId}
-              completedSteps={completedSteps}
-              language={language}
-              onSelectPart={handleSelectPartFrom3D}
-              onUndoStep={handleUndoStep}
-              onDoStep={handleDoStep}
-            />
-            <PrintableFixCard
-              fix={activeSession.printableFix}
-              applianceName={activeSession.applianceName}
-              language={language}
-              onDownloadSTL={handleDownloadSTL}
-              stlDownloadStatus={stlStatus}
-            />
-          </div>
-        </main>
+            {/* Mobile Section Switcher (Parts vs 3D Print .STL) */}
+            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-sand bg-oat p-1.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileStudioTab("parts")}
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+                  mobileStudioTab === "parts"
+                    ? "bg-sage text-white shadow-pill"
+                    : "text-ink hover:bg-white/70"
+                }`}
+              >
+                <Package className="h-4 w-4" />
+                Parts ({activeSession.parts.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileStudioTab("print")}
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+                  mobileStudioTab === "print"
+                    ? "bg-clay text-white shadow-pill"
+                    : "text-ink hover:bg-white/70"
+                }`}
+              >
+                <Printer className="h-4 w-4" />
+                3D Print (.STL)
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-5 lg:col-span-4">
+              <div className={mobileStudioTab === "parts" ? "block" : "hidden lg:block"}>
+                <StepTimeline
+                  parts={activeSession.parts}
+                  steps={activeSession.steps}
+                  activeStepIndex={activeStepIndex}
+                  activePartId={activePartId}
+                  completedSteps={completedSteps}
+                  language={language}
+                  onSelectPart={handleSelectPartFrom3D}
+                />
+              </div>
+              <div className={mobileStudioTab === "print" ? "block" : "hidden lg:block"}>
+                <PrintableFixCard
+                  fix={activeSession.printableFix}
+                  applianceName={activeSession.applianceName}
+                  language={language}
+                  onDownloadSTL={handleDownloadSTL}
+                  stlDownloadStatus={stlStatus}
+                />
+              </div>
+            </div>
+          </main>
       )}
     </div>
   );
