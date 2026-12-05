@@ -661,10 +661,11 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
 
         <button
           type="button"
-          disabled={!canDoStep}
           onClick={onDoStep}
-          title={`${copy.doStepBtn} (Left-Click / →)`}
-          className="pointer-events-auto absolute right-3.5 top-1/2 z-10 -translate-y-1/2 inline-flex items-center gap-1 rounded-2xl bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-pill transition hover:bg-sage-dark disabled:opacity-35"
+          title={`${canDoStep ? copy.doStepBtn : "Done — confirm alignment"} (Left-Click / →)`}
+          className={`pointer-events-auto absolute right-3.5 top-1/2 z-10 -translate-y-1/2 inline-flex items-center gap-1 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-white shadow-pill transition disabled:opacity-35 ${
+            canDoStep ? "bg-sage hover:bg-sage-dark" : "bg-go hover:opacity-90"
+          }`}
         >
           <span className="hidden sm:inline">{copy.doStepBtn}</span>
           <ChevronRight className="h-4 w-4" />

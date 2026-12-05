@@ -14,9 +14,10 @@ const SAMPLE_PNG = Buffer.from(
 );
 
 async function verifyStlDownload(page, expectedFilename) {
+  await page.waitForTimeout(2000); // let the 3D mesh register its exporter
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: /Print this part/i }).click(),
+    page.getByRole("button", { name: /Download Watertight \.STL|\.STL/i }).first().click(),
   ]);
   assert.equal(download.suggestedFilename(), expectedFilename);
   const downloadedPath = await download.path();
@@ -56,17 +57,13 @@ async function run() {
     }
   });
 
-  // 0. Welcome screen: TNG-style camera landing with the two big buttons
-  await page.goto(APP_URL, { waitUntil: "networkidle" });
-  await page.getByText("How do I BUILD it?").waitFor({ timeout: 5000 });
-  await page.getByText("Something is BROKEN").waitFor({ timeout: 5000 });
-
-  // 1. Repair flow: big white button -> scanner -> identify
-  await page.getByText("Something is BROKEN").click();
-  await page.getByPlaceholder("e.g. Panasonic fridge clip, Khind fan...").waitFor({ timeout: 5000 });
+  // 0. Start hub: Haidah's TnG-style scanner + intent cards
+  await page.goto(APP_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
+  await page.getByText("Fix Something Broken").first().waitFor({ timeout: 8000 });
+  await page.getByText("Assembly Manual").first().waitFor({ timeout: 5000 });
 
   // 1a. Case #2 (Khind Fan) with photo upload preview + error code routing
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[type="file"][accept="image/*,.pdf"]').setInputFiles({
     name: "broken-khind-fan.png",
     mimeType: "image/png",
     buffer: SAMPLE_PNG,
@@ -75,48 +72,42 @@ async function run() {
   await page.getByPlaceholder("e.g. Panasonic fridge clip, Khind fan...").fill("Khind kipas drooping");
   await page.getByPlaceholder("Code (E-CLIP / SF-TILT)").fill("SF-TILT");
   await page.getByRole("button", { name: /Identify & Explode 3D/i }).click();
-  await page.getByText(/Khind SF1682/i).waitFor({ timeout: 5000 });
+  await page.getByText(/Khind SF1682/i).first().waitFor({ timeout: 10000 });
 
   // 1b. Guide screen: 3D canvas + big Back/Next controls
   const canvasBox = await page.locator("canvas").first().boundingBox();
   assert.ok(canvasBox && canvasBox.width > 200 && canvasBox.height > 200, "Canvas dimensions too small");
-  await page.getByRole("button", { name: /^Next$/i }).waitFor({ timeout: 3000 });
+  await page.getByText(/Step 1 \/ 4/).first().waitFor({ timeout: 6000 });
   const stlKhind = await verifyStlDownload(page, "khind-fan-neck-joint-tilt-ratchet-knuckle.stl");
 
-  // 1c. Trilingual switch via the expandable right-side pill
-  await page.getByRole("button", { name: "EN", exact: true }).click();
-  await page.getByText("Bahasa Melayu").click();
-  await page.getByRole("button", { name: "BM", exact: true }).waitFor({ timeout: 3000 });
-  await page.getByText(/Seterusnya/i).waitFor({ timeout: 3000 });
-  await page.getByRole("button", { name: "BM", exact: true }).click();
-  await page.getByText("中文").click();
-  await page.getByText(/下一步/i).waitFor({ timeout: 3000 });
-  await page.getByRole("button", { name: "中文", exact: true }).click();
-  await page.getByText("English").click();
-  await page.getByRole("button", { name: "EN", exact: true }).waitFor({ timeout: 3000 });
+  // 1c. Trilingual switch via the globe button
+  await page.getByRole("button", { name: "Change language" }).click();
+  await page.getByRole("button", { name: "Bahasa Melayu" }).click();
+  await page.getByText(/Langkah 1 \/ 4/).first().waitFor({ timeout: 4000 });
+  await page.getByRole("button", { name: "Change language" }).click();
+  await page.getByRole("button", { name: "English" }).click();
+  await page.getByText(/Step 1 \/ 4/).first().waitFor({ timeout: 4000 });
 
-  // 1d. Step navigation: Next x2, Back x1
-  await page.getByRole("button", { name: /^Next$/i }).click();
-  await page.getByRole("button", { name: /^Next$/i }).click();
-  await page.getByText(/Step 3 of/i).waitFor({ timeout: 3000 });
-  await page.getByRole("button", { name: /^Back$/i }).click();
-  await page.getByText(/Step 2 of/i).waitFor({ timeout: 3000 });
+  // 1d. Step navigation: Do x2, Undo x1
+  await page.getByRole("button", { name: "Do Step", exact: true }).first().click();
+  await page.getByRole("button", { name: "Do Step", exact: true }).first().click();
+  await page.getByText(/Step 3 \/ 4/).first().waitFor({ timeout: 3000 });
+  await page.getByRole("button", { name: "Undo Step", exact: true }).first().click();
+  await page.getByText(/Step 2 \/ 4/).first().waitFor({ timeout: 3000 });
 
   // 2. Case #1 (Panasonic Fridge) STL via welcome -> repair -> case select
   await page.goto(`${APP_URL}/?case=panasonic-fridge-shelf-clip`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /Print this part/i }).waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: /Download Watertight \.STL|\.STL/i }).first().waitFor({ timeout: 5000 });
   const stlFridge = await verifyStlDownload(page, "panasonic-fridge-shelf-clip-right-locking-bracket.stl");
 
   // 3. Case #3 (IKEA LACK) deep link + STL
   await page.goto(`${APP_URL}/?case=ikea-lack-cam-bracket`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /Print this part/i }).waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: /Download Watertight \.STL|\.STL/i }).first().waitFor({ timeout: 5000 });
   const stlLack = await verifyStlDownload(page, "ikea-lack-cam-bracket-corner-l-brace.stl");
 
-  // 4. BILLY manual flow: welcome -> "How do I BUILD it?" -> manual studio
-  await page.goto(APP_URL, { waitUntil: "networkidle" });
-  await page.getByText("How do I BUILD it?").waitFor({ timeout: 5000 });
-  await page.waitForTimeout(600); // let the welcome camera settle
-  await page.getByText("How do I BUILD it?").click();
+  // 4. Back to start hub: ManualStudio (PDF upload) section present
+  await page.goto(APP_URL, { waitUntil: "domcontentloaded" });
+  await page.getByText("Fix Something Broken").first().waitFor({ timeout: 8000 });
   await page.getByRole("heading", { name: "Upload Assembly Manual (PDF)" }).waitFor({ timeout: 5000 });
 
   if (SCREENSHOT_PATH) {

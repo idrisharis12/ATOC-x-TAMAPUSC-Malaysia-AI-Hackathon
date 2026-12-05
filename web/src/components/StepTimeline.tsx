@@ -1,6 +1,7 @@
 import React from "react";
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, Package, Undo2 } from "lucide-react";
 import type { ExplodedPart, LanguageCode, RepairStep } from "../types/repair";
+import { PartBadge, badgeFor } from "./PartBadge";
 import { UI_COPY } from "../lib/i18n";
 
 interface StepTimelineProps {
@@ -77,12 +78,15 @@ export const StepTimeline: React.FC<StepTimelineProps> = ({
           </button>
           <button
             type="button"
-            disabled={activeStepIndex >= steps.length - 1}
             onClick={onDoStep}
             aria-label={copy.nextStepAria}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sage px-3 py-2.5 text-xs font-bold text-white shadow-pill transition hover:bg-sage-dark disabled:opacity-40"
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-white shadow-pill transition ${
+              activeStepIndex >= steps.length - 1
+                ? "bg-go hover:opacity-90"
+                : "bg-sage hover:bg-sage-dark"
+            }`}
           >
-            {copy.doStepBtn}
+            {activeStepIndex >= steps.length - 1 ? "Done" : copy.doStepBtn}
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -154,12 +158,14 @@ export const StepTimeline: React.FC<StepTimelineProps> = ({
               }`}
             >
               <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                <span
-                  className={`h-3.5 w-3.5 shrink-0 rounded-full ring-2 ${
-                    isSelected ? "ring-white/60" : "ring-sand"
-                  }`}
-                  style={{ backgroundColor: part.color || "#9A5B3D" }}
-                />
+                {(() => {
+                  const b = badgeFor(idx);
+                  return (
+                    <span className={isSelected ? "opacity-100" : "opacity-90"}>
+                      <PartBadge shape={b.shape} color={b.color} number={b.number} size={26} />
+                    </span>
+                  );
+                })()}
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-xs font-bold">{part.label[language]}</div>
                   <div
