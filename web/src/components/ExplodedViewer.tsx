@@ -24,6 +24,7 @@ interface ExplodedViewerProps {
   onExplodePctChange: (pct: number) => void;
   activePartId: string;
   onRegisterStlExporter: (fn: (partId: string, filename: string) => boolean) => void;
+  onRegisterCanvasGetter?: (getCanvas: () => HTMLCanvasElement | null) => void;
 }
 
 interface PartEntry {
@@ -52,6 +53,7 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
   onExplodePctChange,
   activePartId,
   onRegisterStlExporter,
+  onRegisterCanvasGetter,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [glbLoading, setGlbLoading] = useState<boolean>(false);
@@ -123,6 +125,9 @@ export const ExplodedViewer: React.FC<ExplodedViewerProps> = ({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
+    if (onRegisterCanvasGetter) {
+      onRegisterCanvasGetter(() => renderer.domElement);
+    }
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;

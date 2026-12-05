@@ -56,75 +56,82 @@ async function run() {
     }
   });
 
-  await page.goto(APP_URL, { waitUntil: "networkidle" });
+  // 0. Start hub: TnG-style scanner + intent cards + verified guides
+  await page.goto(APP_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
+  await page.getByText("Fix Something Broken").first().waitFor({ timeout: 8000 });
+  await page.getByText("Assembly Manual").first().waitFor({ timeout: 5000 });
 
-  // 1. Verify WebGL canvas mounted
+  // 1. Logo renders in header
+  const logo = page.locator('img[src*="logo"]');
+  const logoDims = await logo.evaluate((img) => ({ w: img.naturalWidth, h: img.naturalHeight }));
+  assert.ok(logoDims.w > 50 && logoDims.h > 50, `Logo should render, got ${JSON.stringify(logoDims)}`);
+
+  // 2. WebGL canvas mounts once a guide opens: BILLY via quick-start card
+  await page.getByText(/IKEA BILLY Bookcase/i).first().click();
+  const doStepBtn = page.getByRole("button", { name: "Do Step", exact: true }).first();
+  await doStepBtn.waitFor({ timeout: 8000 });
   const canvasBox = await page.locator("canvas").first().boundingBox();
   assert.ok(canvasBox && canvasBox.width > 200 && canvasBox.height > 200, "Canvas dimensions too small");
 
-  // 2. Verify Case #1 (Panasonic Fridge) STL download + trilingual EN -> BM -> 中文 -> EN
-  const stl1 = await verifyStlDownload(page, "panasonic-fridge-shelf-clip-right-locking-bracket.stl");
-  await page.getByRole("button", { name: "BM", exact: true }).click();
-  await page.getByText("Angkat rak botol akrilik").waitFor({ timeout: 3000 });
-  await page.getByRole("button", { name: "中文", exact: true }).click();
-  await page.getByText("将透明亚克力瓶架垂直向上抬起").waitFor({ timeout: 3000 });
-  await page.getByRole("button", { name: "EN", exact: true }).click();
+  // 3. Undo/Do step navigation (Haidah's controls)
+  await page.getByText(/Step 1 \/ 14/).first().waitFor({ timeout: 8000 });
+  await doStepBtn.click();
+  await page.getByText(/Step 2 \/ 14/).first().waitFor({ timeout: 5000 });
+  await page.getByRole("button", { name: /Undo Step/i }).first().click();
+  await page.getByText(/Step 1 \/ 14/).first().waitFor({ timeout: 5000 });
 
-  // 3. Verify APU User-Test Stopwatch increments
-  await page.getByRole("button", { name: /APU Test/i }).click();
-  await page.waitForTimeout(300);
-  await page.getByRole("button", { name: /Stop/i }).click();
-  const timerText = await page.locator("header").getByText(/^\d+\.\ds$/).textContent();
-  assert.ok(timerText && parseFloat(timerText) > 0, `Expected stopwatch > 0.0s, got ${timerText}`);
+  // 4. 3D manual video: auto-play + record controls present (combined feature)
+  await page.getByRole("button", { name: /Play 3D Manual/i }).click();
+  await page.waitForTimeout(3200); // > one auto-step interval (2.6s)
+  const playingStep = await page.getByText(/Step \d+ \/ 14/).first().textContent();
+  assert.ok(playingStep && !/Step 1 \/ 14/.test(playingStep), `Auto-play should advance steps, got ${playingStep}`);
+  await page.getByRole("button", { name: /⏸|Pause/i }).first().click();
 
-  // 4. Verify Case #2 (Khind Fan) via photo upload preview + Live Backend API round-trip
-  await page.locator('input[type="file"]').setInputFiles({
-    name: "broken-khind-fan.png",
-    mimeType: "image/png",
-    buffer: SAMPLE_PNG,
-  });
-  await page.getByAltText("Uploaded broken part preview").waitFor({ timeout: 3000 });
+  // 5. STL download from PrintableFixCard
+  const stl1 = await verifyStlDownload(page, "ikea-billy-bookcase-billy-shelf-pins.stl");
 
-  await page.getByRole("button", { name: /Instant Verified Cache/i }).click();
-  await page.getByRole("button", { name: /Live Backend API/i }).waitFor({ timeout: 3000 });
+  // 6. Trilingual switching via the globe language button
+  await page.getByRole("button", { name: "Change language" }).click();
+  await page.getByRole("button", { name: "Bahasa Melayu" }).click();
+  await page.getByText(/Langkah \d+ \/ 14/).first().waitFor({ timeout: 4000 });
+  await page.getByRole("button", { name: "Change language" }).click();
+  await page.getByRole("button", { name: "English" }).click();
+  await page.getByText(/Step \d+ \/ 14/).first().waitFor({ timeout: 4000 });
+
+  // 7. Back to start hub, Khind fan via intent + code routing
+  await page.getByRole("button", { name: "Scan / Switch Guide", exact: true }).click();
+  await page.getByText("Fix Something Broken").first().waitFor({ timeout: 5000 });
   await page.getByPlaceholder("e.g. Panasonic fridge clip, Khind fan...").fill("Khind kipas drooping");
   await page.getByPlaceholder("Code (E-CLIP / SF-TILT)").fill("SF-TILT");
   await page.getByRole("button", { name: /Identify & Explode 3D/i }).click();
-  await page.getByRole("heading", { name: 'Khind SF1682 16" Stand Fan Neck' }).waitFor({ timeout: 5000 });
-  await page.getByText(/instant-cache-heuristic/i).waitFor({ timeout: 3000 });
+  await page.getByText(/Khind SF1682/i).first().waitFor({ timeout: 6000 });
   const stl2 = await verifyStlDownload(page, "khind-fan-neck-joint-tilt-ratchet-knuckle.stl");
 
-  // 5. Verify Case #3 (IKEA LACK) + Prev/Next step navigation + slider + STL download
-  await page.getByRole("button", { name: /IKEA Flat-Pack Shelf Corner Joint/i }).click();
-  await page.getByRole("heading", { name: "IKEA Flat-Pack Shelf Corner Joint" }).waitFor({ timeout: 3000 });
-  await page.getByLabel("Next step").click();
-  await page.getByLabel("Next step").click();
-  await page.getByText("3 / 4", { exact: true }).waitFor({ timeout: 3000 });
-  const slider = page.getByLabel("3D Exploded-View Slider");
-  await slider.fill("0.85");
-  await page.getByText("85%", { exact: true }).waitFor({ timeout: 3000 });
-  await page.waitForTimeout(300);
+  // 8. Panasonic fridge via quick-start
+  await page.getByRole("button", { name: "Scan / Switch Guide", exact: true }).click();
+  await page.getByText(/Panasonic NR-BL307/i).first().click();
+  await page.getByRole("button", { name: /Download Watertight \.STL/i }).waitFor({ timeout: 6000 });
+  const stl3 = await verifyStlDownload(page, "panasonic-fridge-shelf-clip-right-locking-bracket.stl");
+
+  // 9. ManualStudio (PDF upload section) present on start hub
+  await page.getByRole("button", { name: "Scan / Switch Guide", exact: true }).click();
+  await page.getByText("Upload Assembly Manual (PDF)").first().waitFor({ timeout: 5000 });
+
   if (SCREENSHOT_PATH) {
     fs.mkdirSync(path.dirname(SCREENSHOT_PATH), { recursive: true });
     await page.screenshot({ path: SCREENSHOT_PATH, fullPage: true });
   }
-  const stl3 = await verifyStlDownload(page, "ikea-lack-cam-bracket-corner-l-brace.stl");
 
-  // 6. Verify Mobile QR modal
-  await page.getByRole("button", { name: /Mobile QR/i }).click();
-  const qrSrc = await page.getByAltText("Mobile 3D preview QR code").getAttribute("src");
-  assert.ok(qrSrc && qrSrc.startsWith("data:image/png;base64,"), "Expected valid base64 QR image");
-
-  // 7. Zero console/page errors
+  // 10. Zero console/page errors
   assert.deepEqual(errors, [], `Unexpected browser errors:\n${errors.join("\n")}`);
 
   await browser.close();
   console.log(
     JSON.stringify({
-      status: "E2E_ALL_3_SCENARIOS_PASS",
+      status: "E2E_COMBINED_UI_ALL_PASS",
       url: APP_URL,
-      stopwatch: timerText,
       stls: [stl1, stl2, stl3],
+      autoPlayStep: playingStep,
       errors: 0,
     })
   );
