@@ -7,24 +7,24 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background-color: #F6F3EC;
-  color: #2D2926;
+  background-color: #FAF8F4;
+  color: #181512;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle warm-neutral scrollbar matching Oat & Sand */
+/* Crisp warm-neutral scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F6F3EC;
+  background: #FAF8F4;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D8CFC0;
+  background: #C4B8A5;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #958572;
+  background: #5A4F43;
 }
