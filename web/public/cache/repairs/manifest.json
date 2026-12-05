@@ -437,6 +437,436 @@
         "oemReplacementMyr": 89.0,
         "printMinutes": 24
       }
+    },
+    {
+      "id": "ikea-billy-bookcase",
+      "applianceName": "IKEA BILLY Bookcase (AA-2289105-4)",
+      "category": "3D Interactive Manual · 14 Steps",
+      "errorCode": "BILLY-14",
+      "keywords": [
+        "billy",
+        "bookcase",
+        "bookshelf",
+        "rak buku",
+        "ikea billy",
+        "131372",
+        "119081",
+        "101351",
+        "118331",
+        "aa-2289105",
+        "shelf pin"
+      ],
+      "cachedMode": true,
+      "splitGlbUrl": "",
+      "summary": {
+        "en": "Complete 14-step interactive 3D split manual for the IKEA BILLY Bookcase — tap Step 1–14 to assemble layer-by-layer, toggle part visibility, or 3D-print lost 131372 shelf pins.",
+        "ms": "Manual 3D interaktif 14 langkah lengkap untuk Rak Buku IKEA BILLY — tekan Langkah 1–14 untuk pasang lapis demi lapis, kawal paparan bahagian, atau cetak 3D pin rak 131372 yang hilang.",
+        "zh": "宜家 BILLY 书柜完整 14 步交互式 3D 拆解说明书——点击步骤 1–14 逐层组装，自由切换部件显示，或一键 3D 打印遗失的 131372 层板支撑销。"
+      },
+      "parts": [
+        {
+          "partId": "billy-bottom-panel",
+          "label": {
+            "en": "Bottom Fixed Panel",
+            "ms": "Panel Bawah Tetap",
+            "zh": "底部固定板"
+          },
+          "explodeVector": [0, -0.55, 0.2],
+          "jointType": "pin",
+          "color": "#b6936c",
+          "partCode": "PANEL-BOT",
+          "quantity": "1x",
+          "introducedAtStep": 1,
+          "layerGroup": "panels"
+        },
+        {
+          "partId": "billy-plinth-rail",
+          "label": {
+            "en": "Front Plinth / Toe-Kick",
+            "ms": "Panel Plinth Bawah",
+            "zh": "底部踢脚板"
+          },
+          "explodeVector": [0, -0.85, 0.7],
+          "jointType": "pin",
+          "color": "#a37f5a",
+          "partCode": "PLINTH",
+          "quantity": "1x",
+          "introducedAtStep": 1,
+          "layerGroup": "panels"
+        },
+        {
+          "partId": "billy-top-panel",
+          "label": {
+            "en": "Top Fixed Panel",
+            "ms": "Panel Atas Tetap",
+            "zh": "顶部固定板"
+          },
+          "explodeVector": [0, 0.75, 0.15],
+          "jointType": "pin",
+          "color": "#b6936c",
+          "partCode": "PANEL-TOP",
+          "quantity": "1x",
+          "introducedAtStep": 1,
+          "layerGroup": "panels"
+        },
+        {
+          "partId": "billy-wood-dowels",
+          "label": {
+            "en": "Wooden Dowels (101351)",
+            "ms": "Pin Kayu Dowel (101351)",
+            "zh": "木定位销 (101351)"
+          },
+          "explodeVector": [0, 0.25, 0.85],
+          "jointType": "pin",
+          "color": "#e0b06d",
+          "partCode": "101351",
+          "quantity": "12x",
+          "introducedAtStep": 1,
+          "layerGroup": "hardware"
+        },
+        {
+          "partId": "billy-right-side",
+          "label": {
+            "en": "Right Side Panel",
+            "ms": "Panel Sisi Kanan",
+            "zh": "右侧立板"
+          },
+          "explodeVector": [0.95, 0, 0],
+          "jointType": "pin",
+          "color": "#a37f5a",
+          "partCode": "SIDE-R",
+          "quantity": "1x",
+          "introducedAtStep": 2,
+          "layerGroup": "panels"
+        },
+        {
+          "partId": "billy-cam-screws",
+          "label": {
+            "en": "Cam Lock Screws (118331)",
+            "ms": "Skru Paksi Cam (118331)",
+            "zh": "偏心锁螺杆 (118331)"
+          },
+          "explodeVector": [0, 0.1, 0.95],
+          "jointType": "screw",
+          "color": "#cbd5e1",
+          "partCode": "118331",
+          "quantity": "8x",
+          "introducedAtStep": 2,
+          "layerGroup": "hardware"
+        },
+        {
+          "partId": "billy-cam-locks-r",
+          "label": {
+            "en": "Cam Lock Wheels — Right (119081)",
+            "ms": "Roda Kunci Cam — Kanan (119081)",
+            "zh": "偏心锁轮 — 右侧 (119081)"
+          },
+          "explodeVector": [0.55, -0.35, 0.75],
+          "jointType": "screw",
+          "color": "#94a3b8",
+          "partCode": "119081",
+          "quantity": "4x",
+          "introducedAtStep": 4,
+          "layerGroup": "hardware"
+        },
+        {
+          "partId": "billy-left-side",
+          "label": {
+            "en": "Left Side Panel",
+            "ms": "Panel Sisi Kiri",
+            "zh": "左侧立板"
+          },
+          "explodeVector": [-0.95, 0, 0],
+          "jointType": "pin",
+          "color": "#a37f5a",
+          "partCode": "SIDE-L",
+          "quantity": "1x",
+          "introducedAtStep": 5,
+          "layerGroup": "panels"
+        },
+        {
+          "partId": "billy-cam-locks-l",
+          "label": {
+            "en": "Cam Lock Wheels — Left (119081)",
+            "ms": "Roda Kunci Cam — Kiri (119081)",
+            "zh": "偏心锁轮 — 左侧 (119081)"
+          },
+          "explodeVector": [-0.55, -0.35, 0.75],
+          "jointType": "screw",
+          "color": "#94a3b8",
+          "partCode": "119081",
+          "quantity": "4x",
+          "introducedAtStep": 6,
+          "layerGroup": "hardware"
+        },
+        {
+          "partId": "billy-backboard",
+          "label": {
+            "en": "Folded Backboard Panel",
+            "ms": "Panel Belakang Lipat",
+            "zh": "折叠背板"
+          },
+          "explodeVector": [0, 0, -1.05],
+          "jointType": "dovetail",
+          "color": "#8b6c4c",
+          "partCode": "BACK-PANEL",
+          "quantity": "1x",
+          "introducedAtStep": 7,
+          "layerGroup": "panels"
+        },
+        {
+          "partId": "billy-back-pins",
+          "label": {
+            "en": "Backboard Fastener Pins (151705/06)",
+            "ms": "Pin Pengikat Belakang (151705/06)",
+            "zh": "背板固定销与塞 (151705/06)"
+          },
+          "explodeVector": [0, 0.45, -1.15],
+          "jointType": "pin",
+          "color": "#f8fafc",
+          "partCode": "151705/06",
+          "quantity": "6x",
+          "introducedAtStep": 8,
+          "layerGroup": "hardware"
+        },
+        {
+          "partId": "billy-wall-brackets",
+          "label": {
+            "en": "Anti-Tip Wall Brackets (106989/109041)",
+            "ms": "Kurungan Dinding Anti-Rebah (106989)",
+            "zh": "防倾倒墙面角码 (106989/109041)"
+          },
+          "explodeVector": [0, 0.85, -0.75],
+          "jointType": "screw",
+          "color": "#38bdf8",
+          "partCode": "106989",
+          "quantity": "2x",
+          "introducedAtStep": 9,
+          "layerGroup": "safety"
+        },
+        {
+          "partId": "billy-shelf-pins",
+          "label": {
+            "en": "Shelf Support Pins (131372 · Printable)",
+            "ms": "Pin Sokongan Rak (131372 · Cetak 3D)",
+            "zh": "层板支撑销 (131372 · 可3D打印)"
+          },
+          "explodeVector": [0, 0.05, 0.9],
+          "jointType": "pin",
+          "isBrokenTarget": true,
+          "stlUrl": "/cache/repairs/ikea-billy-bookcase/billy-shelf-pins.stl",
+          "color": "#f97316",
+          "partCode": "131372",
+          "quantity": "8x+",
+          "introducedAtStep": 13,
+          "layerGroup": "shelves"
+        },
+        {
+          "partId": "billy-adjustable-shelves",
+          "label": {
+            "en": "Adjustable Oak Shelves (4x)",
+            "ms": "Rak Oak Boleh Laras (4x)",
+            "zh": "可调橡木层板 (4块)"
+          },
+          "explodeVector": [0, 0.25, 1.0],
+          "jointType": "pin",
+          "color": "#c3a079",
+          "partCode": "SHELF-OAK",
+          "quantity": "4x",
+          "introducedAtStep": 14,
+          "layerGroup": "shelves"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "targetPartId": "billy-wood-dowels",
+          "actionIcon": "align",
+          "recommendedExplodePct": 0.72,
+          "hardwareCallout": "12× Dowel 101351",
+          "instruction": {
+            "en": "Lay the Top Panel, Bottom Panel, and Plinth flat on a rug. Press 12× wooden dowels (101351) halfway into the outer side-edge holes.",
+            "ms": "Letakkan Panel Atas, Panel Bawah dan Plinth di atas alas lembut. Tekan 12× pin kayu (101351) separuh ke dalam lubang tepi.",
+            "zh": "将顶板、底板与踢脚板平放于软垫上，将 12 根木销 (101351) 压入板材两侧边缘孔位。"
+          }
+        },
+        {
+          "stepNumber": 2,
+          "targetPartId": "billy-cam-screws",
+          "actionIcon": "unscrew",
+          "recommendedExplodePct": 0.68,
+          "hardwareCallout": "8× Cam Screw 118331",
+          "instruction": {
+            "en": "Screw 8× cam-lock studs (118331) vertically into the pre-drilled inner corner holes of both side panels until the collar sits flush.",
+            "ms": "Skrukan 8× skru paksi cam (118331) menegak ke lubang penjuru dalam kedua-dua panel sisi sehingga kolar rapat.",
+            "zh": "用十字螺丝刀将 8 颗偏心锁螺杆 (118331) 垂直拧入左右侧板内侧预钻孔，直至颈部贴平。"
+          }
+        },
+        {
+          "stepNumber": 3,
+          "targetPartId": "billy-bottom-panel",
+          "actionIcon": "align",
+          "recommendedExplodePct": 0.58,
+          "hardwareCallout": "Bottom + Plinth + Top → Right Side",
+          "instruction": {
+            "en": "Lower the Top Panel, Bottom Panel, and Plinth onto the Right Side Panel dowels and cam studs. Check that the rear backboard groove aligns!",
+            "ms": "Turunkan Panel Atas, Panel Bawah dan Plinth ke atas pin kayu Panel Sisi Kanan. Pastikan alur panel belakang sejajar!",
+            "zh": "将顶板、底板与踢脚板对准木销和螺杆装入右侧立板，务必确认背板卡槽朝向同一侧！"
+          },
+          "warningBadge": {
+            "en": "Orientation Alert: The cam-lock circular pockets MUST face OUTWARD/DOWNWARD (away from the inside shelf surface).",
+            "ms": "Amaran Arah: Lubang bulat kunci cam MESTI menghadap LUAR/BAWAH (bukan permukaan dalam rak).",
+            "zh": "方向警示：偏心锁圆孔必须朝外/朝下，切勿装反！"
+          }
+        },
+        {
+          "stepNumber": 4,
+          "targetPartId": "billy-cam-locks-r",
+          "actionIcon": "unscrew",
+          "recommendedExplodePct": 0.45,
+          "hardwareCallout": "4× Cam Lock 119081",
+          "instruction": {
+            "en": "Insert 4× cam-lock wheels (119081) into the Right Side pockets with arrows facing the stud, then turn clockwise 180° until locked tight.",
+            "ms": "Masukkan 4× roda kunci cam (119081) dengan anak panah menghala ke skru, kemudian pusing 180° ikut arah jam sehingga ketat.",
+            "zh": "将 4 个偏心锁轮 (119081) 箭头朝向螺杆放入右侧孔位，顺时针旋转 180° 锁紧。"
+          }
+        },
+        {
+          "stepNumber": 5,
+          "targetPartId": "billy-left-side",
+          "actionIcon": "align",
+          "recommendedExplodePct": 0.55,
+          "hardwareCallout": "Left Side Panel → Frame",
+          "instruction": {
+            "en": "Align the Left Side Panel over all 6 exposed wooden dowels and 4 cam studs, then press straight down flush against the boards.",
+            "ms": "Jajarkan Panel Sisi Kiri di atas 6 pin kayu dan 4 skru cam, kemudian tekan lurus ke bawah sehingga rapat.",
+            "zh": "将左侧立板对准 6 根木销与 4 颗螺杆，垂直压平贴紧顶底板与踢脚板。"
+          }
+        },
+        {
+          "stepNumber": 6,
+          "targetPartId": "billy-cam-locks-l",
+          "actionIcon": "unscrew",
+          "recommendedExplodePct": 0.4,
+          "hardwareCallout": "4× Cam Lock 119081",
+          "instruction": {
+            "en": "Insert the remaining 4× cam-lock wheels (119081) on the Left Side and rotate 180° clockwise to complete the rigid bookcase frame.",
+            "ms": "Masukkan baki 4× roda kunci cam (119081) di bahagian kiri dan pusing 180° ikut arah jam untuk mengunci rangka rak.",
+            "zh": "在左侧装入剩余 4 个偏心锁轮 (119081)，顺时针拧紧 180° 完成稳固框架。"
+          }
+        },
+        {
+          "stepNumber": 7,
+          "targetPartId": "billy-backboard",
+          "actionIcon": "pull",
+          "recommendedExplodePct": 0.72,
+          "hardwareCallout": "Folded Backboard → Rear Groove",
+          "instruction": {
+            "en": "Unfold the Backboard Panel (finished side facing IN) and slide it smoothly down both rear side-panel grooves until seated at the bottom.",
+            "ms": "Buka lipatan Panel Belakang (bahagian kemasan menghadap DALAM) dan luncurkannya masuk ke alur belakang hingga rapat ke bawah.",
+            "zh": "展开折叠背板（饰面朝内），沿左右侧板后部卡槽顺滑推入直至底部完全贴合。"
+          }
+        },
+        {
+          "stepNumber": 8,
+          "targetPartId": "billy-back-pins",
+          "actionIcon": "snap-in",
+          "recommendedExplodePct": 0.6,
+          "hardwareCallout": "6× Plug 151706 + 6× Pin 151705",
+          "instruction": {
+            "en": "Insert 6× plastic sleeves (151706) along the top back edge, then tap 6× expansion pins (151705) flush to square the bookcase.",
+            "ms": "Masukkan 6× palam plastik (151706) sepanjang tepi belakang atas, kemudian ketuk 6× pin pengembang (151705) hingga rata.",
+            "zh": "沿顶部后缘插入 6 个塑料套筒 (151706)，再轻敲压入 6 颗膨胀销 (151705) 固定背板。"
+          }
+        },
+        {
+          "stepNumber": 9,
+          "targetPartId": "billy-wall-brackets",
+          "actionIcon": "align",
+          "recommendedExplodePct": 0.35,
+          "hardwareCallout": "2× Pencil Marks on Wall",
+          "instruction": {
+            "en": "Stand the BILLY upright against your wall. Mark both upper rear bracket notch points through the backboard cutouts with a pencil.",
+            "ms": "Dirikan rak BILLY rapat ke dinding. Tandakan kedua-dua titik lubang kurungan atas di dinding menggunakan pensel.",
+            "zh": "将书柜竖直靠墙摆放，用铅笔透过背板上方两个缺口在墙面标出固定位置。"
+          },
+          "warningBadge": {
+            "en": "Tip-Over Safety Alert: IKEA BILLY MUST be anchored to the wall to prevent serious crushing injury.",
+            "ms": "Amaran Keselamatan: Rak BILLY MESTI diikat pada dinding untuk mengelakkan kecederaan akibat rebah.",
+            "zh": "防倾倒安全警示：必须将 BILLY 书柜固定在墙面上，防止倾倒砸伤。"
+          }
+        },
+        {
+          "stepNumber": 10,
+          "targetPartId": "billy-wall-brackets",
+          "actionIcon": "unscrew",
+          "recommendedExplodePct": 0.55,
+          "hardwareCallout": "2× L-Bracket 106989 + Wall Anchors",
+          "instruction": {
+            "en": "Move bookcase slightly aside and screw 2× anti-tip L-brackets (106989) with washers (100823) firmly into wall plugs suitable for concrete/brick.",
+            "ms": "Alihkan rak sedikit dan skrukan 2× kurungan L anti-rebah (106989) dengan sesendal (100823) ke dinding konkrit/bata.",
+            "zh": "移开书柜，配合适合混凝土/砖墙的膨胀管，将 2 个防倾倒 L 形角码 (106989) 与垫片固定上墙。"
+          }
+        },
+        {
+          "stepNumber": 11,
+          "targetPartId": "billy-wall-brackets",
+          "actionIcon": "align",
+          "recommendedExplodePct": 0.25,
+          "hardwareCallout": "Slide Frame → 2× Brackets",
+          "instruction": {
+            "en": "Slide the upright bookcase straight back against the wall so both horizontal L-bracket arms pass cleanly through the rear cutouts.",
+            "ms": "Tolak rak lurus ke dinding supaya kedua-dua lengan kurungan L masuk kemas melalui potongan belakang.",
+            "zh": "将书柜水平推回靠墙，使两个 L 形角码的水平臂穿过背板缺口伸入顶板下方。"
+          }
+        },
+        {
+          "stepNumber": 12,
+          "targetPartId": "billy-wall-brackets",
+          "actionIcon": "unscrew",
+          "recommendedExplodePct": 0.2,
+          "hardwareCallout": "2× Top Screw 109041 + Washers",
+          "instruction": {
+            "en": "Drive 2× screws (109041) with washers upward through the L-bracket slots into the underside of the Top Panel to lock the bookcase to the wall.",
+            "ms": "Skrukan 2× skru (109041) bersama sesendal ke atas melalui slot kurungan L ke bahagian bawah Panel Atas.",
+            "zh": "将 2 颗螺钉 (109041) 套上垫片，从下方穿过角码长槽拧入顶板底面锁紧。"
+          }
+        },
+        {
+          "stepNumber": 13,
+          "targetPartId": "billy-shelf-pins",
+          "actionIcon": "print-part",
+          "recommendedExplodePct": 0.65,
+          "hardwareCallout": "8x+ Shelf Pins 131372 (Printable .STL!)",
+          "instruction": {
+            "en": "Press shelf support pins (131372) into matching left/right peg holes at your desired heights. Lost pins? Click 'Download Watertight .STL' to 3D print spares for RM 0.90!",
+            "ms": "Tekan pin sokongan rak (131372) ke lubang kiri/kanan pada ketinggian pilihan. Pin hilang? Klik 'Muat Turun .STL' untuk cetak gantian RM 0.90!",
+            "zh": "按所需高度将层板支撑销 (131372) 按入左右对称孔位。销钉遗失？一键下载水密 .STL，RM 0.90 即可 3D 打印替换！"
+          }
+        },
+        {
+          "stepNumber": 14,
+          "targetPartId": "billy-adjustable-shelves",
+          "actionIcon": "snap-in",
+          "recommendedExplodePct": 0.0,
+          "hardwareCallout": "4× Oak Shelves → Click Seated",
+          "instruction": {
+            "en": "Angle each adjustable oak shelf inside the frame and lower it straight down so its underside dimples click onto all 4 support pins. Assembly complete!",
+            "ms": "Masukkan setiap rak oak boleh laras dan turunkan lurus ke atas 4 pin sokongan hingga duduk kemas. Pemasangan selesai!",
+            "zh": "将每块可调橡木层板斜放入框内再水平放下，让底面定位凹槽卡紧全部 4 颗支撑销。组装完成！"
+          }
+        }
+      ],
+      "printableFix": {
+        "partId": "billy-shelf-pins",
+        "partName": "IKEA BILLY Shelf Support Pin Set (131372)",
+        "stlUrl": "/cache/repairs/ikea-billy-bookcase/billy-shelf-pins.stl",
+        "material": "PETG / PLA+ (100% infill)",
+        "filamentGrams": 4.2,
+        "estimatedCostMyr": 0.9,
+        "oemReplacementMyr": 45.0,
+        "printMinutes": 14
+      }
     }
   ]
 }

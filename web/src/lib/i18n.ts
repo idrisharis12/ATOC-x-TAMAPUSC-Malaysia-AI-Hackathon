@@ -2,6 +2,7 @@ import type { ActionIconType, LanguageCode } from "../types/repair";
 
 export interface UiCopy {
   tagline: string;
+  billyQuickLaunch: string;
   apuTestStart: string;
   apuTestStop: string;
   liveBackend: string;
@@ -15,6 +16,7 @@ export interface UiCopy {
   identifyCta: string;
   verifiedCasesHeading: string;
   stepsHeading: string;
+  stepManualStripLabel: string;
   stepWord: string;
   explodeWord: string;
   completedWord: string;
@@ -46,12 +48,29 @@ export interface UiCopy {
   qrModalTitle: string;
   qrModalDescPrefix: string;
   qrModalDescSuffix: string;
+  viewerGhostOthers: string;
+  viewerIsolate: string;
+  viewerSpin: string;
+  viewerReset: string;
+  viewerBuildMode: string;
+  viewerFullMode: string;
+  viewerLayersBtn: string;
+  viewerLayersTitle: string;
+  viewerLayersHint: string;
+  viewerShowAllLayers: string;
+  viewerExpandLabel: string;
+  camIso: string;
+  camFront: string;
+  camBack: string;
+  camSide: string;
+  camTop: string;
   actionLabels: Record<ActionIconType, string>;
 }
 
 export const UI_COPY: Record<LanguageCode, UiCopy> = {
   en: {
     tagline: "Hi3D Model Splitting Exploded Guide & Printable Replacement Parts (MY)",
+    billyQuickLaunch: "IKEA BILLY 14-Step Manual",
     apuTestStart: "APU Test",
     apuTestStop: "Stop",
     liveBackend: "Live Backend API",
@@ -65,13 +84,14 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     identifyCta: "Identify & Explode 3D",
     verifiedCasesHeading: "Verified Malaysian Demo Cases (Instant Cache)",
     stepsHeading: "Zero-Language-Barrier Repair Steps",
+    stepManualStripLabel: "Jump to Manual Step",
     stepWord: "Step",
     explodeWord: "Explode",
     completedWord: "done",
     markStepDoneAria: "Toggle step completed",
     prevStepAria: "Previous step",
     nextStepAria: "Next step",
-    keyboardHint: "Tip: Use ← / → keys or click any 3D part",
+    keyboardHint: "Tip: Tap Step 1–N, use ← / → keys, or click any 3D part",
     badgePartsOnDemand: "Repair3D Parts-on-Demand",
     savePrefix: "Save",
     printCostLabel: "3D Print Cost",
@@ -96,6 +116,22 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     qrModalTitle: "Inspect Part on Mobile",
     qrModalDescPrefix: "Scan to open",
     qrModalDescSuffix: "on phone for table inspection or slicer handoff.",
+    viewerGhostOthers: "Ghost Others",
+    viewerIsolate: "Isolate",
+    viewerSpin: "Spin",
+    viewerReset: "Reset",
+    viewerBuildMode: "Step-by-Step",
+    viewerFullMode: "All Parts",
+    viewerLayersBtn: "Parts & Layers",
+    viewerLayersTitle: "Parts & Layers",
+    viewerLayersHint: "Tap part to inspect · Eye icon to show/hide",
+    viewerShowAllLayers: "Show All",
+    viewerExpandLabel: "3D Exploded-View Slider",
+    camIso: "Iso",
+    camFront: "Front",
+    camBack: "Back",
+    camSide: "Side",
+    camTop: "Top",
     actionLabels: {
       unscrew: "UNSCREW",
       pull: "PULL",
@@ -106,26 +142,28 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
   },
   ms: {
     tagline: "Panduan Letupan 3D Hi3D & Alat Ganti Bercetak 3D (Malaysia)",
+    billyQuickLaunch: "Manual 14 Langkah BILLY",
     apuTestStart: "Ujian APU",
     apuTestStop: "Henti",
     liveBackend: "API Pelayan Langsung",
     instantCache: "Cache Disahkan Segera",
     scannerHeading: "Imbas Perkakas / Kod Ralat",
-    queryPlaceholder: "cth. Klip peti sejuk Panasonic, kipas Khind...",
-    codePlaceholder: "Kod (E-CLIP / SF-TILT)",
+    queryPlaceholder: "cth. Rak buku BILLY, klip peti sejuk, kipas Khind...",
+    codePlaceholder: "Kod (BILLY-14 / E-CLIP)",
     uploadPhoto: "Muat naik foto bahagian rosak",
     removePhotoAria: "Buang foto dimuat naik",
     analyzing: "Menganalisis...",
     identifyCta: "Kenal Pasti & Letupkan 3D",
     verifiedCasesHeading: "Kes Demo Malaysia Disahkan (Cache Segera)",
-    stepsHeading: "Langkah Baiki Tanpa Halangan Bahasa",
+    stepsHeading: "Langkah Manual 3D Tanpa Halangan Bahasa",
+    stepManualStripLabel: "Pilih Langkah Manual",
     stepWord: "Langkah",
-    explodeWord: "Letup",
+    explodeWord: "Renggang",
     completedWord: "selesai",
     markStepDoneAria: "Tanda langkah selesai",
     prevStepAria: "Langkah sebelumnya",
     nextStepAria: "Langkah seterusnya",
-    keyboardHint: "Tip: Guna kekunci ← / → atau klik bahagian 3D",
+    keyboardHint: "Tip: Tekan Langkah 1–N, kekunci ← / →, atau klik bahagian 3D",
     badgePartsOnDemand: "Alat Ganti 3D Atas Permintaan",
     savePrefix: "Jimat",
     printCostLabel: "Kos Cetak 3D",
@@ -150,9 +188,25 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     qrModalTitle: "Semak Bahagian di Telefon",
     qrModalDescPrefix: "Imbas untuk buka",
     qrModalDescSuffix: "di telefon untuk semakan meja atau hantar ke slicer.",
+    viewerGhostOthers: "Bayangkan Lain",
+    viewerIsolate: "Asingkan 3D",
+    viewerSpin: "Putar",
+    viewerReset: "Set Semula",
+    viewerBuildMode: "Ikut Langkah",
+    viewerFullMode: "Semua Bahagian",
+    viewerLayersBtn: "Sistem & Paparan",
+    viewerLayersTitle: "Bahagian & Lapisan",
+    viewerLayersHint: "Klik bahagian untuk semak · Mata: hidup/matikan lapisan",
+    viewerShowAllLayers: "Papar Semua",
+    viewerExpandLabel: "Renggangkan Struktur 3D",
+    camIso: "Iso",
+    camFront: "Depan",
+    camBack: "Belakang",
+    camSide: "Sisi",
+    camTop: "Atas",
     actionLabels: {
-      unscrew: "BUKA SKRU",
-      pull: "TARIK",
+      unscrew: "SKRU / KUNCI",
+      pull: "LUNCUR / TARIK",
       align: "JAJARKAN",
       "snap-in": "KLIP MASUK",
       "print-part": "CETAK 3D",
@@ -160,26 +214,28 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
   },
   zh: {
     tagline: "Hi3D 智能拆件 3D 爆炸图维修指南与可打印替换件（马来西亚）",
+    billyQuickLaunch: "BILLY 书柜 14 步说明书",
     apuTestStart: "APU 测试",
     apuTestStop: "停止",
     liveBackend: "实时后端 API",
     instantCache: "已验证即时缓存",
     scannerHeading: "扫描家电 / 故障代码",
-    queryPlaceholder: "例如：Panasonic 冰箱卡扣、Khind 风扇...",
-    codePlaceholder: "代码 (E-CLIP / SF-TILT)",
+    queryPlaceholder: "例如：BILLY 书柜、Panasonic 冰箱卡扣、Khind 风扇...",
+    codePlaceholder: "代码 (BILLY-14 / E-CLIP)",
     uploadPhoto: "上传损坏部件照片",
     removePhotoAria: "移除已上传照片",
     analyzing: "分析中...",
     identifyCta: "识别并生成 3D 爆炸图",
     verifiedCasesHeading: "已验证马来西亚常见案例（即时缓存）",
-    stepsHeading: "无语言障碍 3D 维修步骤",
+    stepsHeading: "无语言障碍 3D 组装与维修步骤",
+    stepManualStripLabel: "选择说明书步骤",
     stepWord: "步骤",
     explodeWord: "展开",
     completedWord: "已完成",
     markStepDoneAria: "切换步骤完成状态",
     prevStepAria: "上一步",
     nextStepAria: "下一步",
-    keyboardHint: "提示：使用 ← / → 方向键或点击任意 3D 部件",
+    keyboardHint: "提示：点击步骤 1–N、按 ← / → 键，或直接点击 3D 部件",
     badgePartsOnDemand: "按需 3D 打印替换件",
     savePrefix: "节省",
     printCostLabel: "3D 打印成本",
@@ -204,9 +260,25 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     qrModalTitle: "手机端查看 3D 部件",
     qrModalDescPrefix: "扫码在手机打开",
     qrModalDescSuffix: "进行桌面查验或发送至切片软件。",
+    viewerGhostOthers: "半透明其余",
+    viewerIsolate: "单独隔离",
+    viewerSpin: "自动旋转",
+    viewerReset: "重置视角",
+    viewerBuildMode: "分步组装",
+    viewerFullMode: "全部部件",
+    viewerLayersBtn: "部件与图层",
+    viewerLayersTitle: "部件与图层控制",
+    viewerLayersHint: "点击部件查看 · 眼睛图标显示或隐藏图层",
+    viewerShowAllLayers: "显示全部",
+    viewerExpandLabel: "3D 结构展开滑块",
+    camIso: "等轴",
+    camFront: "正面",
+    camBack: "背面",
+    camSide: "侧面",
+    camTop: "俯视",
     actionLabels: {
-      unscrew: "拧下螺丝",
-      pull: "拔出拆下",
+      unscrew: "拧紧 / 拆卸",
+      pull: "滑入 / 拔出",
       align: "对齐定位",
       "snap-in": "卡扣安装",
       "print-part": "3D 打印",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Box, Clock, Cpu, Globe, Play, Square } from "lucide-react";
+import { BookOpen, Box, Clock, Cpu, Globe, Play, Square } from "lucide-react";
 import { SEEDED_REPAIRS, matchRepairOffline } from "./data/repairs";
 import type { AnalyzeRepairResponse, LanguageCode, RepairSession } from "./types/repair";
 import { ExplodedViewer } from "./components/ExplodedViewer";
@@ -218,6 +218,25 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* Featured 1-Click IKEA BILLY 14-Step 3D Manual Launcher */}
+            {sessions.some((s) => s.id === "ikea-billy-bookcase") && (
+              <button
+                type="button"
+                onClick={() => {
+                  const billy = sessions.find((s) => s.id === "ikea-billy-bookcase");
+                  if (billy) applySession(billy);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                  activeSession.id === "ikea-billy-bookcase"
+                    ? "bg-orange-500 text-slate-950 shadow-md shadow-orange-500/25"
+                    : "bg-orange-500/15 text-orange-300 ring-1 ring-orange-500/40 hover:bg-orange-500/25"
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                {copy.billyQuickLaunch}
+              </button>
+            )}
+
             {/* APU Saturday User-Test Stopwatch */}
             <div className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs">
               <Clock className="h-3.5 w-3.5 text-emerald-400" />
@@ -307,6 +326,7 @@ export default function App() {
             <ExplodedViewer
               session={activeSession}
               language={language}
+              currentStepNumber={activeSession.steps[activeStepIndex]?.stepNumber ?? 1}
               explodePct={explodePct}
               onExplodePctChange={setExplodePct}
               activePartId={activePartId}

@@ -38,9 +38,10 @@ export const StepTimeline: React.FC<StepTimelineProps> = ({
 }) => {
   const copy = UI_COPY[language];
   const progressPct = steps.length > 0 ? Math.round(((activeStepIndex + 1) / steps.length) * 100) : 0;
+  const currentStep = steps[activeStepIndex] ?? steps[0];
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+    <section className="flex h-full flex-col rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-white">{copy.stepsHeading}</h2>
         <div className="flex items-center gap-1">
@@ -68,23 +69,96 @@ export const StepTimeline: React.FC<StepTimelineProps> = ({
         </div>
       </div>
 
-      {/* Visual Step Progress Bar */}
-      <div className="mb-3">
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+      {/* Numbered Step 1, 2, 3, ... Manual Button Grid */}
+      <div className="mb-3 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5">
+        <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          <span>{copy.stepManualStripLabel}</span>
+          <span className="font-mono text-emerald-400">
+            {completedSteps.length}/{steps.length} {copy.completedWord}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {steps.map((step, idx) => {
+            const active = idx === activeStepIndex;
+            const isDone = completedSteps.includes(step.stepNumber);
+            return (
+              <button
+                key={step.stepNumber}
+                type="button"
+                onClick={() => onSelectStep(idx)}
+                aria-label={`${copy.stepWord} ${step.stepNumber}`}
+                aria-pressed={active}
+                className={`relative flex h-7 min-w-[30px] items-center justify-center rounded-lg px-2 font-mono text-xs font-bold transition ${
+                  active
+                    ? "bg-orange-500 text-slate-950 shadow-md shadow-orange-500/30"
+                    : isDone
+                    ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/50 hover:bg-emerald-500/30"
+                    : "bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white"
+                }`}
+              >
+                {step.stepNumber}
+                {isDone && !active && (
+                  <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-400" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
           <div
             className="h-full rounded-full bg-gradient-to-r from-orange-500 to-emerald-400 transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
-        <div className="mt-1 flex items-center justify-between text-[10px] text-slate-400">
-          <span>{copy.keyboardHint}</span>
-          <span className="font-mono text-emerald-400">
-            {completedSteps.length}/{steps.length} {copy.completedWord}
-          </span>
-        </div>
+        <p className="mt-1 text-[10px] text-slate-500">{copy.keyboardHint}</p>
       </div>
 
-      <div className="space-y-2.5">
+      {/* Pinned Active Step Detail Card for long manuals (e.g., 14-step BILLY) */}
+      {currentStep && steps.length > 5 && (
+        <div className="mb-3 rounded-xl border border-orange-500/60 bg-orange-500/10 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-950 ring-1 ring-orange-500/40">
+                {renderActionIcon(currentStep.actionIcon)}
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white">
+                  {copy.stepWord} {currentStep.stepNumber} · {copy.actionLabels[currentStep.actionIcon]}
+                </div>
+                {currentStep.hardwareCallout && (
+                  <span className="inline-block rounded bg-slate-950/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-orange-300">
+                    {currentStep.hardwareCallout}
+                  </span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onToggleStepComplete(currentStep.stepNumber)}
+              aria-label={`${copy.markStepDoneAria} ${currentStep.stepNumber}`}
+              className={`flex h-6 w-6 items-center justify-center rounded-md border transition ${
+                completedSteps.includes(currentStep.stepNumber)
+                  ? "border-emerald-400 bg-emerald-500 text-slate-950"
+                  : "border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-500 hover:text-white"
+              }`}
+            >
+              <Check className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-slate-200">
+            {currentStep.instruction[language]}
+          </p>
+          {currentStep.warningBadge && (
+            <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-500/15 px-2.5 py-1.5 text-[11px] text-amber-200 ring-1 ring-amber-500/35">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+              <span>{currentStep.warningBadge[language]}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Full Step List */}
+      <div className="max-h-[430px] flex-1 space-y-2 overflow-y-auto pr-0.5">
         {steps.map((step, idx) => {
           const active = idx === activeStepIndex;
           const isDone = completedSteps.includes(step.stepNumber);
@@ -99,7 +173,7 @@ export const StepTimeline: React.FC<StepTimelineProps> = ({
                   : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
               }`}
             >
-              <div className="flex items-start gap-2.5 p-3">
+              <div className="flex items-start gap-2.5 p-2.5">
                 <button
                   type="button"
                   onClick={() => onSelectStep(idx)}
@@ -134,6 +208,13 @@ export const StepTimeline: React.FC<StepTimelineProps> = ({
                       </button>
                     </div>
                   </div>
+                  {step.hardwareCallout && (
+                    <div className="mt-1">
+                      <span className="inline-block rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-orange-300 ring-1 ring-slate-800">
+                        {step.hardwareCallout}
+                      </span>
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => onSelectStep(idx)}
